@@ -143,3 +143,4 @@ However, because **live Firebase project provisioning, real Desktop Chrome devic
 - **Evidence:** All 26 tests passed; static scan clean; production export built cleanly.
 - **Remaining limitations:** Client-side per-minute rate throttling is minimal (server-side App Check + Firebase quota enforcement remains the primary defense once deployed).
 - **Status:** `FIXED`
+

@@ -59,7 +59,7 @@ import {
 import { FirebaseConfigDialog } from "@/components/FirebaseConfigDialog";
 import { InstallPwaButton } from "@/components/InstallPwaButton";
 
-export default function CloakFlowDashboard() {
+export default function ShieldPromptDashboard() {
   const [rawText, setRawText] = useState(SAMPLE_DOCUMENTS[0].content);
   const [selectedPresetId, setSelectedPresetId] = useState(
     SAMPLE_DOCUMENTS[0].id
@@ -347,7 +347,7 @@ export default function CloakFlowDashboard() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <h1 className="text-base font-bold tracking-tight text-white">
-                  CloakFlow AI
+                  ShieldPrompt
                 </h1>
                 <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-medium text-sky-300 ring-1 ring-sky-500/25">
                   #BuildHybridAI

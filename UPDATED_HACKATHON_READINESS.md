@@ -48,3 +48,4 @@ The hard engineering and security work is **done**. To flip the verdict from `NO
 3. **Publish Repo, License, Video & Devpost (60–90 min):**
    - Add `LICENSE` (MIT or Apache-2.0), update `README.md` & `SUBMISSION.md` (fix `gemini-3.5-flash-lite`, accurate image-privacy & Stage 1 wording, `26 tests`, pre-existing work disclosure, live URLs), and push to a public GitHub repository.
    - Record a crisp 2m15s–2m45s YouTube demo showing real Chrome Gemini Nano + live Cloud Gemini + DevTools Network zero-PII proof, and submit on Devpost before **November 30, 2026, 2:00 PM PST**.
+

@@ -1,4 +1,4 @@
-# CloakFlow AI — Final Release Readiness Report
+# ShieldPrompt — Final Release Readiness Report
 
 **Release Audit Date:** November 18, 2026 (21:57 MYT)  
 **Project Directory:** `/Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai`  
@@ -16,7 +16,7 @@
 
 | Check | Command Executed | Observed Result | Timestamp | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| Privacy Vault, Router & Telemetry Suite | `npm run test` (`src/lib/__tests__/cloakflow.test.ts`) | **18/18 passed** (24ms) | 2026-11-18 21:57 | **PASS** |
+| Privacy Vault, Router & Telemetry Suite | `npm run test` (`src/lib/__tests__/shieldprompt.test.ts`) | **18/18 passed** (24ms) | 2026-11-18 21:57 | **PASS** |
 | Firebase Hybrid Client & Fail-Closed Gate Suite | `npm run test` (`src/lib/__tests__/firebase-hybrid.test.ts`) | **8/8 passed** (11ms) | 2026-11-18 21:57 | **PASS** |
 | Combined Automated Suite | `npm run test` (`vitest run`) | **2 files, 26/26 passed** (210ms) | 2026-11-18 21:57 | **PASS** |
 | Production Static Export & Type Check | `npm run build` (`next build`) | Compiled in 1.83s; types & lint clean; exported `out/` (exit 0) | 2026-11-18 21:57 | **PASS** |
@@ -51,7 +51,7 @@ Environment checks performed at `2026-11-18 21:56`:
 
 | Privacy Guarantee | Automated & Static Proof | Live Outbound Wire Capture Proof | Overall Status |
 | :--- | :--- | :--- | :--- |
-| Original PII is not transmitted | **VERIFIED** — 10 privacy tests (`cloakflow.test.ts`) + fail-closed `verifyPrivacyBeforeCloud()` test (`firebase-hybrid.test.ts`: `getGenerativeModel` called 0 times on residual PII) | **BLOCKED** (requires live Firebase + Chrome DevTools Network capture) | **PARTIALLY VERIFIED (LIVE WIRE CAPTURE BLOCKED)** |
+| Original PII is not transmitted | **VERIFIED** — 10 privacy tests (`shieldprompt.test.ts`) + fail-closed `verifyPrivacyBeforeCloud()` test (`firebase-hybrid.test.ts`: `getGenerativeModel` called 0 times on residual PII) | **BLOCKED** (requires live Firebase + Chrome DevTools Network capture) | **PARTIALLY VERIFIED (LIVE WIRE CAPTURE BLOCKED)** |
 | Original images cannot be uploaded | **VERIFIED** — hard-blocked at router (`hybrid-router.ts`), privacy gate (`privacy-vault.ts`), and SDK client (`firebase-ai-client.ts`); `getGenerativeModel` called 0 times across all cloud-capable modes | **BLOCKED** (requires live Chrome DevTools check) | **PARTIALLY VERIFIED (LIVE WIRE CAPTURE BLOCKED)** |
 | No sensitive data in telemetry or logs | **VERIFIED** — static scan confirms 0 `console.*` calls, 0 analytics SDKs, non-PII `extractSafeErrorCode()` | **BLOCKED** (requires live Chrome Network check) | **PARTIALLY VERIFIED (LIVE WIRE CAPTURE BLOCKED)** |
 | Cloud output cannot extract local vault secrets | **VERIFIED** — `restoreSensitiveDataSafe(..., { context: "outbound_reply" })` blocks `ACCOUNT`, `ID_NUMBER`, `EMAIL`, `PHONE`, `DOB`, `ADDRESS`, `MONEY`, `SECRET_KEY` and ignores unknown tokens | **VERIFIED IN CODE/TESTS** | **VERIFIED** |
@@ -145,3 +145,4 @@ npx firebase-tools@latest deploy --only hosting
 2. Open Chrome `158.0.8127.18` -> enable Gemini Nano flags (`chrome://flags`) + remote debugging (`chrome://inspect/#remote-debugging`) -> execute all 9 tests in `DEVICE_TEST_PLAN.md` and capture Network/Console proof.
 3. Run `npm run build && npx firebase-tools@latest deploy --only hosting` and verify the live public URL on desktop and mobile layouts.
 4. Push to a public GitHub repository, record the <3-minute YouTube demo showing live hybrid inference + zero-PII network proof, paste the 3 verified URLs into `README.md` / `SUBMISSION.md`, and submit on Devpost before **November 30, 2026, 2:00 PM PST**.
+

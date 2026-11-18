@@ -1,8 +1,8 @@
-# CloakFlow AI — Zero-Leak Hybrid Document & Contract Shield
+# ShieldPrompt — Zero-Leak Hybrid Document & Contract Shield
 
 Built for **Google #BuildHybridAI 2026** using **Firebase AI Logic Hybrid Inference** (`firebase@13.4.0` / `@firebase/ai@3.1.0`).
 
-> **In one sentence:** CloakFlow AI masks sensitive personal, financial, and medical details locally in browser memory first, enforces a fail-closed privacy gate, and then uses Firebase AI Logic Hybrid Inference (Chrome Gemini Nano + Cloud Gemini `gemini-3.5-flash-lite`) to analyze risks and restore safe labels locally.
+> **In one sentence:** ShieldPrompt masks sensitive personal, financial, and medical details locally in browser memory first, enforces a fail-closed privacy gate, and then uses Firebase AI Logic Hybrid Inference (Chrome Gemini Nano + Cloud Gemini `gemini-3.5-flash-lite`) to analyze risks and restore safe labels locally.
 
 ---
 
@@ -40,7 +40,7 @@ flowchart TD
 
 - **Cloud-only AI** puts bank accounts, IBANs, SSNs, passport numbers, salaries, and patient IDs at risk — and fails completely offline.
 - **On-device-only AI** keeps inference local at `$0.00` cloud cost and works offline, but is unavailable on unsupported browsers/mobile web and has narrower reasoning depth on complex agreements.
-- **CloakFlow AI combines local deterministic privacy protection with Firebase AI Logic Hybrid Inference:**
+- **ShieldPrompt combines local deterministic privacy protection with Firebase AI Logic Hybrid Inference:**
   1. **Local Multi-Layer Privacy Vault & Fail-Closed Gate (`src/lib/privacy-vault.ts`):** Runs 100% locally in browser memory (pure TypeScript — zero network calls). Masks emails, phones, SSNs/NRICs, passports/MRNs, DOBs, street addresses, compact & spaced IBANs, payment cards, API keys, multi-currency amounts, companies, and names; flags uncertain candidates (URLs, `@handles`, unlabeled names, 7–9 digit IDs) for 1-click user review; and blocks cloud requests fail-closed if any detected secret or unredacted image remains.
   2. **All Four Official `firebase/ai` `InferenceMode` Values (`src/lib/firebase-ai-client.ts` & `src/lib/hybrid-router.ts`):**
      - `InferenceMode.ONLY_ON_DEVICE`: Offline mode, strict On-Device Only selection, and strictly local JPEG/PNG inspection on Chrome Gemini Nano (`responseConstraint` structured JSON, zero network calls).
@@ -95,7 +95,7 @@ npm run dev      # Starts local dev server on http://localhost:3001
 
 ## Pre-Existing Work & Open-Source Disclosure
 
-- **Original Work:** All CloakFlow AI application source code (`src/`), tests (`src/lib/__tests__/`), PWA manifest/service worker (`public/`), and documentation were written from scratch starting November 18, 2026 (within the official Google `#BuildHybridAI 2026` submission period: November 11–30, 2026). No pre-existing proprietary codebases or templates were reused.
+- **Original Work:** All ShieldPrompt application source code (`src/`), tests (`src/lib/__tests__/`), PWA manifest/service worker (`public/`), and documentation were written from scratch starting November 18, 2026 (within the official Google `#BuildHybridAI 2026` submission period: November 11–30, 2026). No pre-existing proprietary codebases or templates were reused.
 - **Open-Source Dependencies:** Built on Next.js (`15.5.29`), React (`19.3.1`), TypeScript (`5.8.3`), Tailwind CSS (`4.3.5`), Lucide React (`1.74.0`), Firebase Web SDK (`13.4.0` / `@firebase/ai@3.1.0`), and Vitest (`5.1.0`).
 
 ---

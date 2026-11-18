@@ -47,3 +47,4 @@ An independent line-by-line inspection and static `grep` audit was performed acr
 1. **Unstructured Free-Prose Secrets:** Deterministic multi-layer regex + uncertain candidate review dramatically reduces leakage (fixing all 4 built-in presets and 15+ standard PII formats), but arbitrary unstructured sensitive statements (e.g., `"I am undergoing treatment for X"`) still require user awareness or a future on-device NER model pass.
 2. **Cloud Visual Redaction Not Yet Implemented:** Because visual OCR + bounding-box redaction is not yet built, cloud image uploads remain disabled by design (fail-closed) rather than risking raw photo leakage.
 3. **Live App Check Enforcement Untested:** Client code now guards debug tokens to `localhost` and sets `.env.example` to `false`, but real reCAPTCHA Enterprise attestation cannot be verified until a live Firebase project is provisioned.
+

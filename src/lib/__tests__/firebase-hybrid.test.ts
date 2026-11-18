@@ -102,7 +102,7 @@ describe("Firebase AI Logic Hybrid Inference Client", () => {
     vi.clearAllMocks();
     mockGetApps.mockReturnValue([]);
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaTestKeyForUnitTestsOnly000000000000";
-    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = "cloakflow-test-project";
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = "shieldprompt-test-project";
     process.env.NEXT_PUBLIC_FIREBASE_APP_ID = "1:123456:web:testapp";
     delete process.env.NEXT_PUBLIC_FIREBASE_RECAPTCHA_ENTERPRISE_KEY;
   });

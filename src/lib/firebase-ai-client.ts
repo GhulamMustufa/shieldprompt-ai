@@ -60,9 +60,10 @@ interface BrowserLanguageModelAPI {
   }) => Promise<string>;
 }
 
-const STORAGE_KEY = "cloakflow_firebase_config_v1";
-const CLOUD_APP_NAME = "cloakflow-live-cloud";
-const LOCAL_NANO_APP_NAME = "cloakflow-local-on-device";
+const STORAGE_KEY = "shieldprompt_firebase_config_v1";
+const LEGACY_STORAGE_KEY = "cloakflow_firebase_config_v1";
+const CLOUD_APP_NAME = "shieldprompt-live-cloud";
+const LOCAL_NANO_APP_NAME = "shieldprompt-local-on-device";
 
 /**
  * Matches `@firebase/ai@3.1.0` DEFAULT_HYBRID_IN_CLOUD_MODEL (`gemini-3.5-flash-lite`),
@@ -121,7 +122,9 @@ export function getStoredFirebaseConfig(): RuntimeFirebaseConfig | null {
 
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as RuntimeFirebaseConfig;
     if (parsed.apiKey && parsed.projectId && parsed.appId) {
@@ -669,7 +672,7 @@ export async function executeHybridAnalysis(
         riskScore: 100,
         headline: "Blocked by Fail-Closed Privacy Gate",
         simpleSummary:
-          "CloakFlow stopped this cloud request before any data left your browser because unmasked sensitive data or an unredacted image was detected.",
+          "ShieldPrompt stopped this cloud request before any data left your browser because unmasked sensitive data or an unredacted image was detected.",
         findings: gate.violations.map((v) => ({
           severity: "HIGH",
           title: "Cloud Privacy Gate Violation",
@@ -774,7 +777,7 @@ export async function executeHybridAnalysis(
       inCloudParams: {
         model: cloudModelName,
         systemInstruction:
-          "You are CloakFlow AI. Explain risks in simple, everyday English. Keep masked tokens like [PERSON_1] unchanged so the client can restore them locally. Never echo sensitive tokens like [ACCOUNT_1] or [ID_NUMBER_1] inside safeReplyDraft.",
+          "You are ShieldPrompt. Explain risks in simple, everyday English. Keep masked tokens like [PERSON_1] unchanged so the client can restore them locally. Never echo sensitive tokens like [ACCOUNT_1] or [ID_NUMBER_1] inside safeReplyDraft.",
         generationConfig: {
           temperature: 0.2,
           responseMimeType: "application/json",
@@ -792,7 +795,7 @@ export async function executeHybridAnalysis(
                 {
                   type: "text",
                   value:
-                    'You are CloakFlow AI. Return ONLY valid JSON with keys: riskLevel ("LOW"|"MEDIUM"|"HIGH"), riskScore (0-100), headline, simpleSummary, findings (array of {severity, title, plainEnglish, suggestedFix}), safeReplyDraft. Keep [TOKEN_1] placeholders unchanged and never put [ACCOUNT_1] or [ID_NUMBER_1] in safeReplyDraft.',
+                    'You are ShieldPrompt. Return ONLY valid JSON with keys: riskLevel ("LOW"|"MEDIUM"|"HIGH"), riskScore (0-100), headline, simpleSummary, findings (array of {severity, title, plainEnglish, suggestedFix}), safeReplyDraft. Keep [TOKEN_1] placeholders unchanged and never put [ACCOUNT_1] or [ID_NUMBER_1] in safeReplyDraft.',
                 },
               ],
             },

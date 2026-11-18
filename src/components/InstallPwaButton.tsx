@@ -45,7 +45,7 @@ export function InstallPwaButton() {
     const onAppInstalled = () => {
       deferredPromptRef.current = null;
       setCanInstall(false);
-      setStatusMessage("CloakFlow AI was installed.");
+      setStatusMessage("ShieldPrompt was installed.");
     };
 
     window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
@@ -66,7 +66,7 @@ export function InstallPwaButton() {
       if (supportsWebInstallRef.current && typeof nav.install === "function") {
         // Call directly inside click handler to preserve transient user activation
         await nav.install();
-        setStatusMessage("CloakFlow AI was installed or opened.");
+        setStatusMessage("ShieldPrompt was installed or opened.");
         setCanInstall(false);
       } else if (deferredPromptRef.current) {
         // Discard single-use event before awaiting user choice
@@ -76,7 +76,7 @@ export function InstallPwaButton() {
         const { outcome } = await promptEvent.userChoice;
         setStatusMessage(
           outcome === "accepted"
-            ? "CloakFlow AI was installed."
+            ? "ShieldPrompt was installed."
             : "Installation canceled."
         );
         if (!deferredPromptRef.current) {

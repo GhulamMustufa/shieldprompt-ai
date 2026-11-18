@@ -10,7 +10,7 @@ import { runLocalDeterministicAudit } from "../local-hybrid-fallback";
 import { SAMPLE_DOCUMENTS } from "../sample-documents";
 import { buildSafeCloudPayload, computeSessionStats } from "../local-history";
 
-describe("CloakFlow AI — Multi-Layer On-Device Privacy Vault", () => {
+describe("ShieldPrompt — Multi-Layer On-Device Privacy Vault", () => {
   it("masks emails, phones, bank accounts, salaries, names, and companies locally", () => {
     const doc = SAMPLE_DOCUMENTS[0].content;
     const result = maskSensitiveData(doc);
@@ -226,7 +226,7 @@ describe("CloakFlow AI — Multi-Layer On-Device Privacy Vault", () => {
   });
 });
 
-describe("CloakFlow AI — Firebase AI Logic Hybrid Router", () => {
+describe("ShieldPrompt — Firebase AI Logic Hybrid Router", () => {
   it("ALWAYS locks raw PII masking to ONLY_ON_DEVICE even when user selects force_cloud or only_in_cloud", () => {
     const decision = decideHybridRoute({
       task: "mask_pii",
@@ -319,7 +319,7 @@ describe("CloakFlow AI — Firebase AI Logic Hybrid Router", () => {
   });
 });
 
-describe("CloakFlow AI — Honest Deterministic Fallback & Telemetry Stats", () => {
+describe("ShieldPrompt — Honest Deterministic Fallback & Telemetry Stats", () => {
   it("flags high-risk clauses on masked freelance contract and honestly identifies itself as DEMO_FALLBACK", () => {
     const { maskedText } = maskSensitiveData(SAMPLE_DOCUMENTS[0].content);
     const audit = runLocalDeterministicAudit(

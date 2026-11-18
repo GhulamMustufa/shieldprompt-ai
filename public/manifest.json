@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "CloakFlow AI — Zero-Leak Hybrid Shield",
-  "short_name": "CloakFlow AI",
+  "name": "ShieldPrompt — Zero-Leak Hybrid Shield",
+  "short_name": "ShieldPrompt",
   "description": "Zero-leak Hybrid AI powered by Firebase AI Logic. Hides private details on-device, runs deep analysis safely in the cloud, and works offline.",
   "start_url": "/",
   "scope": "/",

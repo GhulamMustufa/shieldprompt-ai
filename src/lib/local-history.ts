@@ -34,7 +34,8 @@ export interface SessionStats {
   totalCloudCostSavedUsd: number;
 }
 
-const HISTORY_STORAGE_KEY = "cloakflow_offline_history_v1";
+const HISTORY_STORAGE_KEY = "shieldprompt_offline_history_v1";
+const LEGACY_HISTORY_STORAGE_KEY = "cloakflow_offline_history_v1";
 const MAX_RECORDS = 12;
 
 /**
@@ -68,7 +69,9 @@ export function buildSafeCloudPayload(params: {
 export function loadAuditHistory(): SavedAuditRecord[] {
   if (typeof window === "undefined") return [];
   try {
-    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(HISTORY_STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_HISTORY_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? (parsed as SavedAuditRecord[]) : [];
