@@ -60,14 +60,20 @@ export function runLocalDeterministicAudit(
     });
   }
 
-  if (lower.includes("non-compete") || lower.includes("3 years") || lower.includes("180 days")) {
+  if (
+    lower.includes("non-compete") ||
+    lower.includes("3 years") ||
+    lower.includes("180 days") ||
+    lower.includes("5-year") ||
+    lower.includes("tuition bond")
+  ) {
     findings.push({
       severity: "HIGH",
-      title: "Excessive Lock-In / Non-Compete",
+      title: "Excessive Lock-In / Bond Restriction",
       plainEnglish:
-        "A 3-year worldwide non-compete or 180-day one-sided exclusivity prevents you from working or talking to other partners.",
+        "A multi-year worldwide non-compete, 180-day exclusivity, or 5-year service bond traps your future career options.",
       suggestedFix:
-        "Remove the worldwide non-compete (or reduce exclusivity to 30 days max with a signed binding offer).",
+        "Ask to shorten the commitment period, add a pro-rated exit option, or remove broad work restrictions.",
     });
   }
 

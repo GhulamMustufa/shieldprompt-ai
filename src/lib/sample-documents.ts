@@ -64,4 +64,23 @@ Key Terms Under Review:
 2. Liquidated Damages: Any accidental disclosure by Founder Amir Rahman triggers an automatic $250,000 penalty without proof of harm.
 3. Payment Split: 30% paid at closing, 70% held in escrow for 4 years tied to revenue targets controlled solely by Buyer.`,
   },
+  {
+    id: "visa-scholarship",
+    title: "Visa & Scholarship App",
+    badge: "Global Travel",
+    summary: "Contains passport, bank balance, phone, and scholarship bond/repayment conditions.",
+    content: `INTERNATIONAL FELLOWSHIP & VISA PACKET
+
+Name: Nadia Lim
+Passport: A99214073
+Email: nadia.lim.edu@gmail.com
+Phone: +60 11-5532-8890
+Bank Proof Balance: $28,500 USD
+Bank Account: MY44019922883311
+
+Fellowship Terms & Conditions:
+1. Tuition Bond: Recipient must sign an automatic 5-year service lock-in or repay a $65,000 penalty within 30 days of graduation.
+2. Work Restriction: Student may not accept paid remote research internships during term breaks without written board approval (takes 90 days).
+3. Visa Renewal: Passport copy and financial proof must remain valid for at least 18 months prior to arrival.`,
+  },
 ];

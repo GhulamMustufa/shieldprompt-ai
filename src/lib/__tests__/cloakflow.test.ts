@@ -3,6 +3,7 @@ import { maskSensitiveData, restoreSensitiveData } from "../privacy-vault";
 import { decideHybridRoute } from "../hybrid-router";
 import { runLocalDeterministicAudit } from "../local-hybrid-fallback";
 import { SAMPLE_DOCUMENTS } from "../sample-documents";
+import { buildSafeCloudPayload, computeSessionStats } from "../local-history";
 
 describe("CloakFlow AI — On-Device Privacy Vault", () => {
   it("masks emails, phones, bank accounts, salaries, names, and companies locally", () => {
@@ -130,5 +131,70 @@ describe("CloakFlow AI — Deterministic Local Audit Fallback", () => {
 
     expect(audit.findings.length).toBeGreaterThanOrEqual(2);
     expect(audit.engineUsed).toBe("ON_DEVICE");
+  });
+
+  it("masks passport & bank proof in Visa & Scholarship preset and guarantees zero raw PII in cloud payload", () => {
+    const visaDoc = SAMPLE_DOCUMENTS[3].content;
+    const masked = maskSensitiveData(visaDoc);
+
+    expect(masked.maskedText).not.toContain("Nadia Lim");
+    expect(masked.maskedText).not.toContain("A99214073");
+    expect(masked.maskedText).not.toContain("MY44019922883311");
+    expect(masked.maskedText).not.toContain("$28,500 USD");
+
+    const payload = buildSafeCloudPayload({
+      inferenceMode: "PREFER_IN_CLOUD",
+      maskedText: masked.maskedText,
+      secretsRedactedLocally: masked.secrets.length,
+      hasMultimodalImage: false,
+    });
+    const serialized = JSON.stringify(payload);
+    expect(payload.rawPiiBytesSent).toBe(0);
+    expect(serialized).not.toContain("Nadia Lim");
+    expect(serialized).not.toContain("A99214073");
+    expect(serialized).not.toContain("MY44019922883311");
+  });
+
+  it("computes accurate offline session telemetry stats", () => {
+    const onDeviceAudit = runLocalDeterministicAudit(
+      "sample",
+      "quick_summary",
+      "PREFER_ON_DEVICE"
+    );
+    const cloudAudit = runLocalDeterministicAudit(
+      "sample 90 days",
+      "deep_audit",
+      "PREFER_IN_CLOUD"
+    );
+
+    const stats = computeSessionStats([
+      {
+        id: "1",
+        title: "Doc 1",
+        createdAt: "10:00",
+        maskedPreview: "...",
+        secretsHidden: 4,
+        bytesProtected: 60,
+        cloudCostSavedUsd: 0.006,
+        result: onDeviceAudit,
+      },
+      {
+        id: "2",
+        title: "Doc 2",
+        createdAt: "10:05",
+        maskedPreview: "...",
+        secretsHidden: 5,
+        bytesProtected: 80,
+        cloudCostSavedUsd: 0.004,
+        result: cloudAudit,
+      },
+    ]);
+
+    expect(stats.totalScans).toBe(2);
+    expect(stats.onDeviceScans).toBe(1);
+    expect(stats.cloudScans).toBe(1);
+    expect(stats.totalSecretsHidden).toBe(9);
+    expect(stats.totalBytesProtected).toBe(140);
+    expect(stats.totalCloudCostSavedUsd).toBe(0.01);
   });
 });

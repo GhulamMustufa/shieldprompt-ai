@@ -20,6 +20,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   Presentation,
+  History,
+  Trash2,
+  ChevronRight,
+  Code2,
 } from "lucide-react";
 import {
   maskSensitiveData,
@@ -36,6 +40,15 @@ import {
   getStoredFirebaseConfig,
 } from "@/lib/firebase-ai-client";
 import type { HybridAnalysisResult } from "@/lib/local-hybrid-fallback";
+import {
+  buildSafeCloudPayload,
+  clearAuditHistory,
+  computeSessionStats,
+  deleteAuditHistoryRecord,
+  loadAuditHistory,
+  saveAuditHistoryRecord,
+  type SavedAuditRecord,
+} from "@/lib/local-history";
 import { FirebaseConfigDialog } from "@/components/FirebaseConfigDialog";
 
 export default function CloakFlowDashboard() {
@@ -59,10 +72,12 @@ export default function CloakFlowDashboard() {
   const [result, setResult] = useState<HybridAnalysisResult | null>(null);
   const [showRestoredNames, setShowRestoredNames] = useState(true);
   const [copiedReply, setCopiedReply] = useState(false);
+  const [history, setHistory] = useState<SavedAuditRecord[]>([]);
 
   useEffect(() => {
     setBrowserOnline(navigator.onLine);
     setFirebaseConnected(Boolean(getStoredFirebaseConfig()));
+    setHistory(loadAuditHistory());
 
     const onOnline = () => setBrowserOnline(true);
     const onOffline = () => setBrowserOnline(false);
@@ -73,6 +88,8 @@ export default function CloakFlowDashboard() {
       window.removeEventListener("offline", onOffline);
     };
   }, []);
+
+  const sessionStats = useMemo(() => computeSessionStats(history), [history]);
 
   const isOnline = browserOnline && !simulateOffline;
 
@@ -138,8 +155,36 @@ export default function CloakFlowDashboard() {
     });
 
     setResult(output);
+    const presetTitle =
+      SAMPLE_DOCUMENTS.find((d) => d.id === selectedPresetId)?.title ||
+      "Custom Document";
+    const updatedHistory = saveAuditHistoryRecord({
+      id: `${Date.now()}`,
+      title: imageFile ? `${presetTitle} + Image` : presetTitle,
+      createdAt: new Date().toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      maskedPreview: maskResult.maskedText.slice(0, 120),
+      secretsHidden: maskResult.secrets.length,
+      bytesProtected: maskResult.bytesProtected,
+      cloudCostSavedUsd: route.cloudCostSavedUsd,
+      result: output,
+    });
+    setHistory(updatedHistory);
     setIsAnalyzing(false);
   };
+
+  const cloudPayloadProof = useMemo(
+    () =>
+      buildSafeCloudPayload({
+        inferenceMode: activeRoute.firebaseMode,
+        maskedText: maskResult.maskedText,
+        secretsRedactedLocally: maskResult.secrets.length,
+        hasMultimodalImage: Boolean(imageFile),
+      }),
+    [activeRoute.firebaseMode, maskResult.maskedText, maskResult.secrets.length, imageFile]
+  );
 
   const formatOutput = (text: string) =>
     showRestoredNames ? restoreSensitiveData(text, maskResult.vault) : text;
@@ -603,8 +648,128 @@ export default function CloakFlowDashboard() {
                 {formatOutput(result.safeReplyDraft)}
               </pre>
             </div>
+
+            {/* LIVE ZERO-LEAK PAYLOAD PROOF (Native <details> Disclosure) */}
+            <details className="proof-disclosure group mt-4 rounded-xl border border-slate-800 bg-slate-950/70">
+              <summary className="px-4 py-3 text-xs font-medium text-sky-300 select-none hover:text-sky-200">
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
+                <Code2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                <span>
+                  Inspect Exact Firebase Network Payload Proof (0 bytes of raw private info sent)
+                </span>
+              </summary>
+              <div className="border-t border-slate-800 px-4 py-3">
+                <pre className="max-h-52 overflow-auto font-mono text-xs leading-relaxed text-emerald-200/90">
+                  {JSON.stringify(cloudPayloadProof, null, 2)}
+                </pre>
+              </div>
+            </details>
           </section>
         )}
+
+        {/* OFFLINE SAVED VAULT HISTORY */}
+        <section
+          aria-label="Offline saved audit history"
+          className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div className="flex items-center gap-2">
+              <History className="h-4 w-4 text-sky-400" />
+              <h2 className="text-sm font-semibold text-white">
+                Offline Local Vault History
+              </h2>
+              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
+                {sessionStats.totalScans} saved on-device
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <span>
+                On-Device:{" "}
+                <strong className="text-emerald-300">
+                  {sessionStats.onDeviceScans}
+                </strong>
+              </span>
+              <span>
+                Cloud:{" "}
+                <strong className="text-sky-300">
+                  {sessionStats.cloudScans}
+                </strong>
+              </span>
+              <span>
+                Secrets Blocked:{" "}
+                <strong className="text-white">
+                  {sessionStats.totalSecretsHidden}
+                </strong>
+              </span>
+              <span>
+                Est. Cloud Saved:{" "}
+                <strong className="text-emerald-300">
+                  ${sessionStats.totalCloudCostSavedUsd.toFixed(3)}
+                </strong>
+              </span>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearAuditHistory();
+                    setHistory([]);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:border-rose-500/40 hover:text-rose-300"
+                >
+                  <Trash2 className="h-3 w-3" />
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+
+          {history.length === 0 ? (
+            <p className="pt-3 text-xs text-slate-400">
+              Run a scan above — your results are saved locally in this browser so you can review them anytime, even with Wi-Fi turned off.
+            </p>
+          ) : (
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {history.map((item) => (
+                <div
+                  key={item.id}
+                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/75 p-3.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setResult(item.result)}
+                      className="text-left"
+                    >
+                      <div className="text-xs font-semibold text-white hover:text-sky-300">
+                        {item.title}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-400">
+                        {item.createdAt} · {item.secretsHidden} secrets hidden ·{" "}
+                        {item.result.engineUsed === "ON_DEVICE"
+                          ? "On-Device"
+                          : "Cloud"}
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete ${item.title} history item`}
+                      onClick={() =>
+                        setHistory(deleteAuditHistoryRecord(item.id))
+                      }
+                      className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <div className="mt-2 truncate text-xs text-slate-300">
+                    {item.result.headline}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </main>
 
       <FirebaseConfigDialog
