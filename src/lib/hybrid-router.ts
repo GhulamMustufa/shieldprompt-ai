@@ -4,7 +4,11 @@ export type HybridTaskType =
   | "deep_audit"
   | "multimodal_scan";
 
-export type UserRoutingPreference = "auto" | "force_on_device" | "force_cloud";
+export type UserRoutingPreference =
+  | "auto"
+  | "force_on_device"
+  | "force_cloud"
+  | "only_in_cloud";
 
 export type FirebaseModeName =
   | "ONLY_ON_DEVICE"
@@ -17,6 +21,7 @@ export interface RoutingDecision {
   firebaseMode: FirebaseModeName;
   expectedTarget: "ON_DEVICE" | "CLOUD";
   sendsRawPiiToCloud: false;
+  cloudImageUploadBlocked: boolean;
   reason: string;
   estimatedCloudCostUsd: number;
   cloudCostSavedUsd: number;
@@ -24,7 +29,10 @@ export interface RoutingDecision {
 
 /**
  * Pure policy engine choosing the exact Firebase AI Logic InferenceMode.
- * Guarantee: Raw PII masking ALWAYS stays ONLY_ON_DEVICE and NEVER leaves the browser.
+ * Hard Privacy Invariants:
+ * 1. Raw PII masking ALWAYS stays ONLY_ON_DEVICE and NEVER leaves the browser.
+ * 2. Original unredacted images are NEVER routed to cloud inference (cloud image uploads
+ *    are disabled until verified visual redaction exists).
  */
 export function decideHybridRoute(params: {
   task: HybridTaskType;
@@ -36,57 +44,95 @@ export function decideHybridRoute(params: {
   const { task, preference, isOnline, hasOnDeviceModel, hasImageAttachment } =
     params;
 
-  // Hard privacy invariant: raw PII masking NEVER touches the cloud.
+  // Hard privacy invariant #1: raw PII masking NEVER touches the cloud.
   if (task === "mask_pii") {
     return {
       task,
       firebaseMode: "ONLY_ON_DEVICE",
       expectedTarget: "ON_DEVICE",
       sendsRawPiiToCloud: false,
+      cloudImageUploadBlocked: Boolean(hasImageAttachment),
       reason:
-        "Private details are detected and hidden 100% locally on your device. Nothing private ever touches the internet.",
+        "Private details are detected and hidden 100% locally in browser memory. Nothing private ever touches the internet.",
       estimatedCloudCostUsd: 0,
       cloudCostSavedUsd: 0.004,
     };
   }
 
-  // Offline resilience: automatically route to On-Device when offline
+  // Hard privacy invariant #2: original unredacted images are NEVER uploaded to cloud.
+  if (hasImageAttachment || task === "multimodal_scan") {
+    return {
+      task: "multimodal_scan",
+      firebaseMode: "ONLY_ON_DEVICE",
+      expectedTarget: "ON_DEVICE",
+      sendsRawPiiToCloud: false,
+      cloudImageUploadBlocked: true,
+      reason: hasOnDeviceModel
+        ? "Cloud image uploads are disabled for privacy. Attached JPEG/PNG images run strictly ONLY_ON_DEVICE via Chrome Gemini Nano."
+        : "Cloud image uploads are disabled until verified visual redaction exists, and on-device Gemini Nano is unavailable. Remove the image to analyze masked text in the cloud.",
+      estimatedCloudCostUsd: 0,
+      cloudCostSavedUsd: 0.012,
+    };
+  }
+
+  // User explicitly selected strict ONLY_IN_CLOUD mode (masked text only!)
+  if (preference === "only_in_cloud") {
+    return {
+      task,
+      firebaseMode: "ONLY_IN_CLOUD",
+      expectedTarget: "CLOUD",
+      sendsRawPiiToCloud: false,
+      cloudImageUploadBlocked: false,
+      reason: isOnline
+        ? "Strict Cloud Only mode (ONLY_IN_CLOUD). Sends verified masked text to Cloud Gemini with no on-device fallback."
+        : "Strict Cloud Only mode (ONLY_IN_CLOUD) selected while offline. Cloud call will fail without silently switching models.",
+      estimatedCloudCostUsd: 0.008,
+      cloudCostSavedUsd: 0,
+    };
+  }
+
+  // Offline resilience: automatically route to ONLY_ON_DEVICE when offline
   if (!isOnline) {
     return {
       task,
       firebaseMode: "ONLY_ON_DEVICE",
       expectedTarget: "ON_DEVICE",
       sendsRawPiiToCloud: false,
-      reason:
-        "You are offline. Firebase AI Logic automatically stays on-device so you can keep working with zero interruption.",
+      cloudImageUploadBlocked: false,
+      reason: hasOnDeviceModel
+        ? "Offline detected. Firebase AI Logic routes directly to ONLY_ON_DEVICE (Chrome Gemini Nano) with zero network traffic."
+        : "Offline detected and Chrome Gemini Nano is unavailable. Live AI requires either Chrome Gemini Nano or an internet connection.",
       estimatedCloudCostUsd: 0,
       cloudCostSavedUsd: 0.012,
     };
   }
 
-  // User forced on-device mode
-  if (preference === "force_on_device" && !hasImageAttachment) {
+  // User forced on-device mode (strictly honored — never silently upgraded to cloud)
+  if (preference === "force_on_device") {
     return {
       task,
       firebaseMode: "ONLY_ON_DEVICE",
       expectedTarget: "ON_DEVICE",
       sendsRawPiiToCloud: false,
-      reason:
-        "On-Device Only mode active. Running locally for zero cloud cost and maximum privacy.",
+      cloudImageUploadBlocked: false,
+      reason: hasOnDeviceModel
+        ? "On-Device Only mode (ONLY_ON_DEVICE). Running locally on Chrome Gemini Nano at $0.00 cloud cost."
+        : "On-Device Only mode (ONLY_ON_DEVICE). Chrome Gemini Nano is not ready yet — initialize the local model or switch to Auto Hybrid.",
       estimatedCloudCostUsd: 0,
       cloudCostSavedUsd: 0.012,
     };
   }
 
-  // User forced cloud mode (still receives ONLY masked text!)
+  // User preferred cloud mode (still receives ONLY verified masked text, falls back to Nano on cloud failure)
   if (preference === "force_cloud") {
     return {
       task,
       firebaseMode: "PREFER_IN_CLOUD",
       expectedTarget: "CLOUD",
       sendsRawPiiToCloud: false,
+      cloudImageUploadBlocked: false,
       reason:
-        "Cloud mode selected. Only the safe masked version is sent to Cloud Gemini for maximum depth.",
+        "Prefer Cloud mode (PREFER_IN_CLOUD). Sends only verified masked text to Cloud Gemini, with automatic on-device Gemini Nano fallback if cloud is unreachable.",
       estimatedCloudCostUsd: 0.008,
       cloudCostSavedUsd: 0,
     };
@@ -99,24 +145,24 @@ export function decideHybridRoute(params: {
       firebaseMode: "PREFER_ON_DEVICE",
       expectedTarget: hasOnDeviceModel ? "ON_DEVICE" : "CLOUD",
       sendsRawPiiToCloud: false,
+      cloudImageUploadBlocked: false,
       reason: hasOnDeviceModel
-        ? "Fast summary runs locally on Gemini Nano ($0 cost, instant speed) via PREFER_ON_DEVICE."
-        : "Browser Gemini Nano not detected — Firebase AI Logic seamlessly falls back to Cloud Gemini on safe masked text.",
+        ? "Fast summary runs locally on Chrome Gemini Nano ($0 cost) via PREFER_ON_DEVICE."
+        : "Chrome Gemini Nano is not available — Firebase AI Logic seamlessly falls back to Cloud Gemini on verified masked text.",
       estimatedCloudCostUsd: hasOnDeviceModel ? 0 : 0.003,
       cloudCostSavedUsd: hasOnDeviceModel ? 0.006 : 0,
     };
   }
 
-  // Auto Hybrid mode: Deep Audit or Multimodal Image uses PREFER_IN_CLOUD on masked content
+  // Auto Hybrid mode: Deep Audit uses PREFER_IN_CLOUD on verified masked text
   return {
     task,
     firebaseMode: "PREFER_IN_CLOUD",
     expectedTarget: "CLOUD",
     sendsRawPiiToCloud: false,
+    cloudImageUploadBlocked: false,
     reason:
-      task === "multimodal_scan"
-        ? "Image & receipt inspection uses Cloud Gemini Multimodal (PREFER_IN_CLOUD) with automatic offline fallback."
-        : "Deep risk & negotiation review sends ONLY safe masked text to Cloud Gemini (PREFER_IN_CLOUD), then restores your labels locally.",
+      "Deep risk & negotiation review sends ONLY verified masked text to Cloud Gemini (PREFER_IN_CLOUD), with on-device Gemini Nano fallback if cloud fails.",
     estimatedCloudCostUsd: 0.008,
     cloudCostSavedUsd: 0.004,
   };

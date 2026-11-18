@@ -5,6 +5,8 @@ export interface AuditFinding {
   suggestedFix: string;
 }
 
+export type ExecutionEngine = "ON_DEVICE" | "IN_CLOUD" | "DEMO_FALLBACK";
+
 export interface HybridAnalysisResult {
   riskLevel: "LOW" | "MEDIUM" | "HIGH";
   riskScore: number;
@@ -12,28 +14,40 @@ export interface HybridAnalysisResult {
   simpleSummary: string;
   findings: AuditFinding[];
   safeReplyDraft: string;
-  engineUsed: "ON_DEVICE" | "IN_CLOUD";
+  /** Honestly distinguishes genuine ON_DEVICE AI, genuine IN_CLOUD AI, and non-AI DEMO_FALLBACK. */
+  engineUsed: ExecutionEngine;
+  /** Exact Firebase AI Logic `response.inferenceSource` when live AI ran; null for non-AI fallback. */
+  actualInferenceSource: "on_device" | "in_cloud" | null;
   providerLabel: string;
   firebaseMode: string;
   latencyMs: number;
   isLiveFirebase: boolean;
+  /** Non-sensitive diagnostic code/message when live AI could not execute (never contains raw PII). */
+  diagnosticError?: string;
+  /** True when the fail-closed privacy gate blocked a cloud request. */
+  privacyBlocked?: boolean;
 }
 
 /**
- * Deterministic local analyzer used when offline without Chrome Gemini Nano
- * or while testing before adding Firebase project credentials.
- * Receives ONLY masked text (never raw private info).
+ * Deterministic non-AI demo fallback used ONLY when explicitly requested or when neither
+ * Chrome Gemini Nano nor live Cloud Firebase AI Logic is available.
+ * Never claims to be genuine ON_DEVICE or IN_CLOUD AI inference (`engineUsed: "DEMO_FALLBACK"`).
  */
 export function runLocalDeterministicAudit(
   maskedText: string,
   task: "quick_summary" | "deep_audit" | "multimodal_scan",
   firebaseMode: string,
-  imageName?: string
+  imageName?: string,
+  diagnosticError?: string
 ): HybridAnalysisResult {
   const lower = maskedText.toLowerCase();
   const findings: AuditFinding[] = [];
 
-  if (lower.includes("90 days") || lower.includes("without notice") || lower.includes("escrow")) {
+  if (
+    lower.includes("90 days") ||
+    lower.includes("without notice") ||
+    lower.includes("escrow")
+  ) {
     findings.push({
       severity: "HIGH",
       title: "Unfair Payment or Cancellation Terms",
@@ -98,7 +112,7 @@ export function runLocalDeterministicAudit(
       severity: "MEDIUM",
       title: "Elevated Blood Sugar & Pre-Diabetic Signal",
       plainEnglish:
-        "Fasting glucose (118 mg/dL) and HbA1c (6.1%) sit just above the standard healthy range and merit a follow-up check.",
+        "Fasting glucose and HbA1c values sit above the standard healthy range and merit a follow-up check.",
       suggestedFix:
         "Schedule a 90-day repeat blood test with your doctor and ask about simple diet adjustments.",
     });
@@ -106,7 +120,7 @@ export function runLocalDeterministicAudit(
       severity: "MEDIUM",
       title: "Low Vitamin D & Borderline LDL",
       plainEnglish:
-        "Vitamin D (18 ng/mL) is in the deficient range, and LDL cholesterol (158 mg/dL) is slightly elevated.",
+        "Vitamin D is in the deficient range, and LDL cholesterol is slightly elevated.",
       suggestedFix:
         "Confirm daily Vitamin D3 dosage with your physician before starting supplements.",
     });
@@ -115,22 +129,22 @@ export function runLocalDeterministicAudit(
   if (imageName) {
     findings.push({
       severity: "LOW",
-      title: `Receipt / Document Image Ready (${imageName})`,
+      title: "Image Held Strictly On-Device (Cloud Upload Disabled)",
       plainEnglish:
-        "Connect your Firebase project key in Setup to run live Cloud Gemini Multimodal inspection on uploaded images while keeping your personal metadata masked locally.",
+        "To protect your privacy, original unredacted images are never uploaded to Cloud Gemini. Enable Chrome Gemini Nano to inspect JPEG/PNG images locally on-device.",
       suggestedFix:
-        "Click 'Firebase Setup' in the top bar to connect live Gemini 2.5 Flash multimodal vision.",
+        "Initialize Chrome Gemini Nano for on-device multimodal analysis, or remove the image to analyze masked text in the cloud.",
     });
   }
 
   if (findings.length === 0) {
     findings.push({
       severity: "LOW",
-      title: "No Major Red Flags Spotted",
+      title: "Deterministic Fallback Only (No Live AI Executed)",
       plainEnglish:
-        "This document does not contain common harsh legal traps, penalty clauses, or extreme payment delays.",
+        "No live AI model ran for this scan, and no built-in keyword rules matched. Connect Firebase AI Logic or initialize Chrome Gemini Nano for genuine AI clause analysis.",
       suggestedFix:
-        "Double-check dates, final totals, and renewal deadlines before signing.",
+        "Configure Firebase AI Logic in Setup or enable Chrome Gemini Nano for real generative analysis.",
     });
   }
 
@@ -142,15 +156,15 @@ export function runLocalDeterministicAudit(
 
   const headline =
     riskLevel === "HIGH"
-      ? `Stop before signing — ${highCount} risky ${highCount === 1 ? "clause" : "clauses"} found`
+      ? `[Demo Fallback] ${highCount} keyword-matched risky ${highCount === 1 ? "clause" : "clauses"} found`
       : riskLevel === "MEDIUM"
-        ? `Review carefully — ${findings.length} items need attention`
-        : "Looks generally safe — standard review recommended";
+        ? `[Demo Fallback] ${findings.length} keyword-matched items need review`
+        : "[Demo Fallback] No live AI model ran — connect Firebase or Gemini Nano";
 
   const simpleSummary =
     task === "quick_summary"
-      ? `Quick on-device scan checked your masked document locally in plain English. Found ${findings.length} key point${findings.length === 1 ? "" : "s"} with an overall ${riskLevel} risk score (${riskScore}/100). All private details stayed safely on your device.`
-      : `Deep hybrid review analyzed every clause on the masked text (zero private details exposed). Identified ${findings.length} actionable finding${findings.length === 1 ? "" : "s"} and drafted a polite, ready-to-send response below.`;
+      ? `Non-AI deterministic fallback scanned masked text locally (no LLM executed). Matched ${findings.length} rule${findings.length === 1 ? "" : "s"} (${riskLevel} risk, ${riskScore}/100).`
+      : `Non-AI deterministic fallback checked masked text locally (no LLM executed). Matched ${findings.length} rule${findings.length === 1 ? "" : "s"}. Connect Firebase AI Logic or initialize Chrome Gemini Nano for genuine hybrid AI inference.`;
 
   const safeReplyDraft =
     riskLevel === "HIGH"
@@ -170,12 +184,14 @@ export function runLocalDeterministicAudit(
     simpleSummary,
     findings,
     safeReplyDraft,
-    engineUsed: firebaseMode.includes("ON_DEVICE") ? "ON_DEVICE" : "IN_CLOUD",
-    providerLabel: firebaseMode.includes("ON_DEVICE")
-      ? "On-Device Local Engine (Offline Ready)"
-      : "Hybrid Sandbox Engine (Add Firebase Key for Live Gemini)",
+    engineUsed: "DEMO_FALLBACK",
+    actualInferenceSource: null,
+    providerLabel: diagnosticError
+      ? `Non-AI Demo Fallback (${diagnosticError})`
+      : "Non-AI Demo Fallback (Connect Firebase or Chrome Gemini Nano)",
     firebaseMode,
-    latencyMs: firebaseMode.includes("ON_DEVICE") ? 42 : 210,
+    latencyMs: 0,
     isLiveFirebase: false,
+    diagnosticError,
   };
 }

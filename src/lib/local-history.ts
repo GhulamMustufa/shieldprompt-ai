@@ -15,16 +15,20 @@ export interface SavedAuditRecord {
 export interface SafeCloudPayload {
   sdk: "firebase/ai";
   inferenceMode: FirebaseModeName;
-  rawPiiBytesSent: 0;
+  privacyGatePassed: boolean;
+  rawPiiBytesDetected: number;
+  unredactedImagesSent: 0;
+  cloudImageUploadBlocked: boolean;
   secretsRedactedLocally: number;
   safeMaskedDocument: string;
-  hasMultimodalImage: boolean;
+  privacyViolations: string[];
 }
 
 export interface SessionStats {
   totalScans: number;
   onDeviceScans: number;
   cloudScans: number;
+  demoFallbackScans: number;
   totalSecretsHidden: number;
   totalBytesProtected: number;
   totalCloudCostSavedUsd: number;
@@ -34,22 +38,30 @@ const HISTORY_STORAGE_KEY = "cloakflow_offline_history_v1";
 const MAX_RECORDS = 12;
 
 /**
- * Builds the transparent proof payload showing judges the exact safe masked data
- * eligible to cross the network (always 0 raw PII bytes).
+ * Builds the transparent payload proof reflecting actual fail-closed privacy verification results.
+ * Never claims zero PII bytes unless privacy verification actually passed.
  */
 export function buildSafeCloudPayload(params: {
   inferenceMode: FirebaseModeName;
   maskedText: string;
   secretsRedactedLocally: number;
   hasMultimodalImage: boolean;
+  privacyGatePassed: boolean;
+  rawPiiBytesDetected: number;
+  privacyViolations?: string[];
 }): SafeCloudPayload {
   return {
     sdk: "firebase/ai",
     inferenceMode: params.inferenceMode,
-    rawPiiBytesSent: 0,
+    privacyGatePassed: params.privacyGatePassed,
+    rawPiiBytesDetected: params.rawPiiBytesDetected,
+    unredactedImagesSent: 0,
+    cloudImageUploadBlocked: params.hasMultimodalImage,
     secretsRedactedLocally: params.secretsRedactedLocally,
-    safeMaskedDocument: params.maskedText,
-    hasMultimodalImage: params.hasMultimodalImage,
+    safeMaskedDocument: params.privacyGatePassed
+      ? params.maskedText
+      : "[BLOCKED BY FAIL-CLOSED PRIVACY GATE — RESOLVE VIOLATIONS BEFORE CLOUD SYNC]",
+    privacyViolations: params.privacyViolations ?? [],
   };
 }
 
@@ -106,8 +118,10 @@ export function computeSessionStats(records: SavedAuditRecord[]): SessionStats {
       acc.totalScans += 1;
       if (item.result.engineUsed === "ON_DEVICE") {
         acc.onDeviceScans += 1;
-      } else {
+      } else if (item.result.engineUsed === "IN_CLOUD") {
         acc.cloudScans += 1;
+      } else {
+        acc.demoFallbackScans += 1;
       }
       acc.totalSecretsHidden += item.secretsHidden;
       acc.totalBytesProtected += item.bytesProtected;
@@ -120,6 +134,7 @@ export function computeSessionStats(records: SavedAuditRecord[]): SessionStats {
       totalScans: 0,
       onDeviceScans: 0,
       cloudScans: 0,
+      demoFallbackScans: 0,
       totalSecretsHidden: 0,
       totalBytesProtected: 0,
       totalCloudCostSavedUsd: 0,
