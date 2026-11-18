@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CloakFlow AI — #BuildHybridAI 2026 Pitch Deck</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body {
+      background: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body class="flex h-screen w-screen flex-col justify-between p-6 md:p-10 antialiased">
+  <header class="mx-auto flex w-full max-w-5xl items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/20 text-lg font-bold text-sky-400 ring-1 ring-sky-500/40">
+        🛡️
+      </div>
+      <div>
+        <div class="flex items-center gap-2 text-sm font-bold text-white">
+          CloakFlow AI
+          <span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">Firebase AI Logic</span>
+        </div>
+        <div class="text-xs text-slate-400">Google #BuildHybridAI 2026</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <div class="h-2 w-40 overflow-hidden rounded-full bg-slate-800">
+        <div id="bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 16.6%"></div>
+      </div>
+      <span id="counter" class="font-mono text-xs text-slate-400">1 / 6</span>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center">
+    <!-- SLIDE 1 -->
+    <section class="slide active max-w-3xl flex-col items-center text-center" data-i="1">
+      <span class="mb-5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-medium text-sky-300">
+        Built with Firebase AI Logic Hybrid Inference
+      </span>
+      <h1 class="mb-5 text-4xl font-extrabold leading-tight text-white md:text-6xl">
+        Use Cloud AI on private files.<br />
+        <span class="text-sky-400">Leak zero secrets.</span>
+      </h1>
+      <p class="mb-8 max-w-2xl text-base leading-relaxed text-slate-300 md:text-xl">
+        CloakFlow hides your bank numbers, names, IDs, and salaries <strong>right on your device</strong> first — then sends only the safe version to Cloud Gemini.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 text-xs text-slate-300">
+        <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">⚡ On-Device Gemini Nano</span>
+        <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">☁️ Cloud Gemini 2.5 Flash</span>
+        <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">📶 Works Offline</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide w-full flex-col" data-i="2">
+      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">The Problem</div>
+      <h2 class="mb-6 text-3xl font-bold text-white md:text-4xl">Why pure Cloud AI OR pure Local AI isn't enough</h2>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <div class="rounded-2xl border border-rose-500/25 bg-rose-950/15 p-6">
+          <h3 class="mb-2 text-lg font-bold text-rose-300">☁️ Cloud-Only AI Leaks Privacy</h3>
+          <p class="text-sm leading-relaxed text-slate-300">
+            Uploading contracts, medical labs, or tax files straight to the cloud exposes bank accounts, passport numbers, and client secrets. Plus it stops working when your internet drops.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-amber-500/25 bg-amber-950/15 p-6">
+          <h3 class="mb-2 text-lg font-bold text-amber-300">📱 Device-Only AI Lacks Deep Power</h3>
+          <p class="text-sm leading-relaxed text-slate-300">
+            Tiny on-device models are fast and private, but struggle with complex multi-page contract traps or scanning heavy receipt photos on their own.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide w-full flex-col" data-i="3">
+      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">The Hybrid Solution</div>
+      <h2 class="mb-6 text-3xl font-bold text-white md:text-4xl">3 Smart Stages Powered by Firebase AI Logic</h2>
+      <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
+        <div class="rounded-2xl border border-emerald-500/30 bg-slate-900 p-5">
+          <div class="mb-2 text-xs font-mono text-emerald-400">ONLY_ON_DEVICE</div>
+          <h3 class="mb-2 text-base font-bold text-white">1. Hide Secrets Locally</h3>
+          <p class="text-sm text-slate-300">Names, emails, bank numbers, and IDs become safe tokens like <code>[ACCOUNT_1]</code> right inside your browser.</p>
+        </div>
+        <div class="rounded-2xl border border-sky-500/30 bg-slate-900 p-5">
+          <div class="mb-2 text-xs font-mono text-sky-400">PREFER_ON_DEVICE</div>
+          <h3 class="mb-2 text-base font-bold text-white">2. Fast Free Summary</h3>
+          <p class="text-sm text-slate-300">Everyday summaries run locally on Gemini Nano at $0 cost and work even in Airplane Mode.</p>
+        </div>
+        <div class="rounded-2xl border border-violet-500/30 bg-slate-900 p-5">
+          <div class="mb-2 text-xs font-mono text-violet-400">PREFER_IN_CLOUD</div>
+          <h3 class="mb-2 text-base font-bold text-white">3. Deep Safe Audit</h3>
+          <p class="text-sm text-slate-300">Only the safe masked text goes to Cloud Gemini 2.5 Flash for deep legal/financial advice, then names restore locally.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: INTERACTIVE ROUTER SIMULATOR -->
+    <section class="slide w-full max-w-4xl flex-col" data-i="4">
+      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">Interactive Demo</div>
+      <h2 class="mb-4 text-3xl font-bold text-white">Watch Firebase Hybrid Routing Decide Live</h2>
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <div class="mb-4 flex flex-wrap gap-2">
+          <button onclick="sim('pii')" class="rounded-xl bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/35 hover:bg-emerald-500/25">1. Mask Bank &amp; Passport</button>
+          <button onclick="sim('offline')" class="rounded-xl bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/35 hover:bg-amber-500/25">2. Summarize While Offline</button>
+          <button onclick="sim('cloud')" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400">3. Deep Contract Audit</button>
+        </div>
+        <div id="simBox" class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-300">
+          Click any scenario above to inspect the exact Firebase InferenceMode decision...
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide w-full flex-col" data-i="5">
+      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">Production Firebase Stack</div>
+      <h2 class="mb-6 text-3xl font-bold text-white">Built for Real Users Across Web &amp; Mobile</h2>
+      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <div class="font-semibold text-white">✅ Official Firebase AI Logic SDK</div>
+          <p class="mt-1 text-sm text-slate-400">Uses <code>firebase/ai</code> with <code>InferenceMode</code>, <code>Schema.object</code> structured JSON, streaming, and <code>inferenceSource</code> telemetry.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <div class="font-semibold text-white">✅ App Check + Remote Config</div>
+          <p class="mt-1 text-sm text-slate-400">Protects API quota with reCAPTCHA Enterprise and updates Gemini model versions remotely with zero redeploy.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <div class="font-semibold text-white">✅ Multimodal Ready</div>
+          <p class="mt-1 text-sm text-slate-400">Attach invoice or contract photos alongside text for instant hybrid analysis.</p>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
+          <div class="font-semibold text-white">✅ Installable Cross-Platform PWA</div>
+          <p class="mt-1 text-sm text-slate-400">Responsive across Chrome Desktop, Android, and iOS with offline-first architecture.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide max-w-2xl flex-col items-center text-center" data-i="6">
+      <h2 class="mb-4 text-4xl font-extrabold text-white">Ready to Try Live!</h2>
+      <p class="mb-8 text-base text-slate-300">
+        Fully tested with automated Vitest suites, interactive offline toggle, and 1-click realistic contract, medical, and NDA samples.
+      </p>
+      <div class="flex gap-4">
+        <a href="/" class="rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-sky-400">Open Live CloakFlow AI</a>
+        <button onclick="go(1)" class="rounded-xl border border-slate-700 bg-slate-800 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700">Restart ↺</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-slate-800 pt-4">
+    <button onclick="go(cur - 1)" class="rounded-xl border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800">&larr; Previous</button>
+    <span class="text-xs text-slate-500">Use Left / Right arrow keys</span>
+    <button onclick="go(cur + 1)" class="rounded-xl bg-sky-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">Next &rarr;</button>
+  </footer>
+
+  <script>
+    const total = 6;
+    let cur = 1;
+    function go(n) {
+      if (n < 1 || n > total) return;
+      cur = n;
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+      document.querySelector(`.slide[data-i="${cur}"]`).classList.add('active');
+      document.getElementById('counter').innerText = `${cur} / ${total}`;
+      document.getElementById('bar').style.width = `${(cur / total) * 100}%`;
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') go(cur + 1);
+      if (e.key === 'ArrowLeft') go(cur - 1);
+    });
+    function sim(mode) {
+      const box = document.getElementById('simBox');
+      if (mode === 'pii') {
+        box.innerHTML = `<div class="text-emerald-400 font-bold">MODE: InferenceMode.ONLY_ON_DEVICE</div>
+<div>&gt; Input: "Contractor: Sarah Chen, IBAN: MY8291004455889912, $12,500/month"</div>
+<div>&gt; Output: "Contractor: [PERSON_1], IBAN: [ACCOUNT_1], [MONEY_1]"</div>
+<div class="text-sky-300">&gt; Network Traffic: 0 bytes · Cloud Cost: $0.00 · Secrets Leaked: ZERO</div>`;
+      } else if (mode === 'offline') {
+        box.innerHTML = `<div class="text-amber-300 font-bold">MODE: InferenceMode.PREFER_ON_DEVICE (Offline Fallback)</div>
+<div>&gt; Internet Status: DISCONNECTED (Airplane Mode)</div>
+<div>&gt; Engine: On-Device Gemini Nano / Local Shield</div>
+<div class="text-emerald-300">&gt; Result: App keeps summarizing smoothly with 0 errors and $0.00 cloud cost!</div>`;
+      } else {
+        box.innerHTML = `<div class="text-sky-400 font-bold">MODE: InferenceMode.PREFER_IN_CLOUD (Zero-Leak Cloud Audit)</div>
+<div>&gt; Sent to Cloud Gemini 2.5 Flash: ONLY safe masked text ([PERSON_1], [ACCOUNT_1])</div>
+<div>&gt; Cloud found 3 unfair contract traps &amp; drafted a polite counter-offer</div>
+<div class="text-emerald-300">&gt; Local browser restored "Sarah Chen" right on screen before displaying!</div>`;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { X, CheckCircle2, Flame, ShieldCheck } from "lucide-react";
+import {
+  getStoredFirebaseConfig,
+  saveFirebaseConfig,
+  type RuntimeFirebaseConfig,
+} from "@/lib/firebase-ai-client";
+
+interface FirebaseConfigDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onSaved: (connected: boolean) => void;
+}
+
+export function FirebaseConfigDialog({
+  open,
+  onClose,
+  onSaved,
+}: FirebaseConfigDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  const [apiKey, setApiKey] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [appId, setAppId] = useState("");
+  const [authDomain, setAuthDomain] = useState("");
+  const [cloudModel, setCloudModel] = useState("gemini-2.5-flash");
+  const [recaptchaKey, setRecaptchaKey] = useState("");
+
+  useEffect(() => {
+    const existing = getStoredFirebaseConfig();
+    if (existing) {
+      setApiKey(existing.apiKey || "");
+      setProjectId(existing.projectId || "");
+      setAppId(existing.appId || "");
+      setAuthDomain(existing.authDomain || "");
+      setCloudModel(existing.cloudModel || "gemini-2.5-flash");
+      setRecaptchaKey(existing.recaptchaEnterpriseKey || "");
+    }
+  }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (open && !dialog.open) {
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  // Handle native close event + light-dismiss fallback when `closedBy` is unsupported
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const handleClose = () => {
+      dialog.returnValue = "";
+      onClose();
+    };
+
+    dialog.addEventListener("close", handleClose);
+
+    let cleanupPointerFallback: (() => void) | undefined;
+    if (
+      typeof HTMLDialogElement !== "undefined" &&
+      !("closedBy" in HTMLDialogElement.prototype)
+    ) {
+      let pressedOutside = false;
+      const isOutside = (e: PointerEvent) => {
+        const rect = dialog.getBoundingClientRect();
+        return (
+          e.clientX < rect.left ||
+          e.clientX > rect.right ||
+          e.clientY < rect.top ||
+          e.clientY > rect.bottom
+        );
+      };
+      const onPointerDown = (e: PointerEvent) => {
+        pressedOutside = isOutside(e);
+      };
+      const onPointerUp = (e: PointerEvent) => {
+        if (pressedOutside && isOutside(e)) {
+          dialog.close();
+        }
+      };
+      dialog.addEventListener("pointerdown", onPointerDown);
+      dialog.addEventListener("pointerup", onPointerUp);
+      cleanupPointerFallback = () => {
+        dialog.removeEventListener("pointerdown", onPointerDown);
+        dialog.removeEventListener("pointerup", onPointerUp);
+      };
+    }
+
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      cleanupPointerFallback?.();
+    };
+  }, [onClose]);
+
+  const handleSave = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned: RuntimeFirebaseConfig = {
+      apiKey: apiKey.trim(),
+      projectId: projectId.trim(),
+      appId: appId.trim(),
+      authDomain:
+        authDomain.trim() || `${projectId.trim()}.firebaseapp.com`,
+      cloudModel: cloudModel.trim() || "gemini-2.5-flash",
+      recaptchaEnterpriseKey: recaptchaKey.trim() || undefined,
+    };
+
+    if (cleaned.apiKey && cleaned.projectId && cleaned.appId) {
+      saveFirebaseConfig(cleaned);
+      onSaved(true);
+      dialogRef.current?.close();
+    }
+  };
+
+  const handleDisconnect = () => {
+    saveFirebaseConfig(null);
+    setApiKey("");
+    setProjectId("");
+    setAppId("");
+    setAuthDomain("");
+    setRecaptchaKey("");
+    onSaved(false);
+    dialogRef.current?.close();
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      {...({ closedby: "any" } as Record<string, string>)}
+      className="m-auto w-full max-w-lg rounded-2xl border border-slate-700/80 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+    >
+      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+            <Flame className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 id={titleId} className="text-base font-semibold text-white">
+              Connect Live Firebase AI Logic
+            </h2>
+            <p className="text-xs text-slate-400">
+              Stored only in your browser. Optional — demo works right away.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => dialogRef.current?.close()}
+          aria-label="Close Firebase setup"
+          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <form onSubmit={handleSave} className="space-y-4 px-6 py-5">
+        <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-3 text-xs leading-relaxed text-sky-200">
+          Paste your Web App keys from{" "}
+          <span className="font-semibold text-white">
+            Firebase Console &rarr; Project Settings
+          </span>
+          . Run <code className="rounded bg-slate-800 px-1 py-0.5">npx firebase-tools init ailogic</code> to enable Gemini Developer API.
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-slate-300">
+              Firebase API Key *
+            </span>
+            <input
+              type="text"
+              required
+              autoFocus
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder="AIzaSy..."
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-slate-300">
+              Project ID *
+            </span>
+            <input
+              type="text"
+              required
+              value={projectId}
+              onChange={(e) => setProjectId(e.target.value)}
+              placeholder="my-hybrid-ai-app"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-slate-300">
+              App ID *
+            </span>
+            <input
+              type="text"
+              required
+              value={appId}
+              onChange={(e) => setAppId(e.target.value)}
+              placeholder="1:123456:web:abc..."
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+          </label>
+
+          <label className="block space-y-1">
+            <span className="text-xs font-medium text-slate-300">
+              Cloud Fallback Model
+            </span>
+            <input
+              type="text"
+              value={cloudModel}
+              onChange={(e) => setCloudModel(e.target.value)}
+              placeholder="gemini-2.5-flash"
+              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+          </label>
+        </div>
+
+        <label className="block space-y-1">
+          <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+            App Check reCAPTCHA Enterprise Key (Optional)
+          </span>
+          <input
+            type="text"
+            value={recaptchaKey}
+            onChange={(e) => setRecaptchaKey(e.target.value)}
+            placeholder="6Le... (protects your Firebase AI quota)"
+            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
+          />
+        </label>
+
+        <div className="flex items-center justify-between border-t border-slate-800 pt-4">
+          <button
+            type="button"
+            onClick={handleDisconnect}
+            className="text-xs font-medium text-slate-400 transition hover:text-rose-400"
+          >
+            Use Demo Mode Instead
+          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              className="rounded-lg border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              Save &amp; Enable Live AI
+            </button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+  );
+}
