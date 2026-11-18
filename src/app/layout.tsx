@@ -7,12 +7,27 @@ export const metadata: Metadata = {
   description:
     "Hide private info on your device first, then analyze safely with Firebase AI Logic Hybrid Inference (Gemini Nano + Cloud Gemini).",
   manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "CloakFlow AI",
+  },
+  icons: {
+    icon: [
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0ea5e9",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -22,7 +37,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-100">
+      <body className="min-h-dvh antialiased selection:bg-sky-500/30 selection:text-sky-100">
         <ServiceWorkerRegister />
         {children}
       </body>

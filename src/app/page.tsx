@@ -50,6 +50,7 @@ import {
   type SavedAuditRecord,
 } from "@/lib/local-history";
 import { FirebaseConfigDialog } from "@/components/FirebaseConfigDialog";
+import { InstallPwaButton } from "@/components/InstallPwaButton";
 
 export default function CloakFlowDashboard() {
   const [rawText, setRawText] = useState(SAMPLE_DOCUMENTS[0].content);
@@ -73,6 +74,7 @@ export default function CloakFlowDashboard() {
   const [showRestoredNames, setShowRestoredNames] = useState(true);
   const [copiedReply, setCopiedReply] = useState(false);
   const [history, setHistory] = useState<SavedAuditRecord[]>([]);
+  const [mobilePanel, setMobilePanel] = useState<"input" | "masked">("input");
 
   useEffect(() => {
     setBrowserOnline(navigator.onLine);
@@ -197,16 +199,16 @@ export default function CloakFlowDashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100">
-      {/* COMPACT TOP BAR */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
-              <Shield className="h-5 w-5" />
+    <div className="min-h-dvh bg-[#090d16] text-slate-100">
+      {/* COMPACT TOP BAR (Safe-Area Aware) */}
+      <header className="safe-top-header sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+              <Shield className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <h1 className="text-base font-bold tracking-tight text-white">
                   CloakFlow AI
                 </h1>
@@ -214,13 +216,16 @@ export default function CloakFlowDashboard() {
                   #BuildHybridAI
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
+              <p className="hidden text-xs text-slate-400 sm:block">
                 Hide private info on-device &rarr; Analyze safely with Hybrid AI
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {/* Native Web Install / PWA Button (auto-hides if unsupported or installed) */}
+            <InstallPwaButton />
+
             {/* Offline Simulator Pill */}
             <button
               type="button"
@@ -234,13 +239,14 @@ export default function CloakFlowDashboard() {
             >
               {isOnline ? (
                 <>
-                  <Wifi className="h-3.5 w-3.5" />
-                  Online (Test Offline)
+                  <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sm:hidden">Online</span>
+                  <span className="hidden sm:inline">Online (Test Offline)</span>
                 </>
               ) : (
                 <>
-                  <WifiOff className="h-3.5 w-3.5" />
-                  Offline Mode Active
+                  <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Offline</span>
                 </>
               )}
             </button>
@@ -255,8 +261,11 @@ export default function CloakFlowDashboard() {
                   : "bg-slate-800/90 text-slate-200 ring-slate-700 hover:bg-slate-700"
               }`}
             >
-              <Flame className="h-3.5 w-3.5 text-amber-400" />
-              {firebaseConnected ? "Firebase Live" : "Firebase Setup"}
+              <Flame className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+              <span className="sm:hidden">{firebaseConnected ? "Live" : "Setup"}</span>
+              <span className="hidden sm:inline">
+                {firebaseConnected ? "Firebase Live" : "Firebase Setup"}
+              </span>
             </button>
 
             {/* Pitch Slides Link */}
@@ -264,16 +273,16 @@ export default function CloakFlowDashboard() {
               href="/slides.html"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700"
+              className="hidden items-center gap-1.5 rounded-full bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700 sm:inline-flex"
             >
-              <Presentation className="h-3.5 w-3.5 text-sky-400" />
+              <Presentation className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
               Pitch Slides
             </a>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+      <main className="mx-auto max-w-6xl space-y-5 px-4 pt-5 pb-28 sm:space-y-6 sm:px-6 sm:py-6 lg:pb-8">
         {/* SLIM 3-STEP STATUS STRIP */}
         <section
           aria-label="Hybrid workflow overview"
@@ -378,13 +387,43 @@ export default function CloakFlowDashboard() {
           </div>
         </section>
 
+        {/* MOBILE TAB SWITCHER (Hidden on desktop where both columns sit side by side) */}
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950 p-1 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMobilePanel("input")}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              mobilePanel === "input"
+                ? "bg-sky-500 text-slate-950"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            1. Your Private Doc
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobilePanel("masked")}
+            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
+              mobilePanel === "masked"
+                ? "bg-emerald-500 text-slate-950"
+                : "text-slate-300 hover:text-white"
+            }`}
+          >
+            2. Safe Masked ({maskResult.secrets.length})
+          </button>
+        </div>
+
         {/* MAIN SPLIT WORKSPACE: YOUR PRIVATE DOC vs SAFE MASKED PREVIEW */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* LEFT: RAW PRIVATE DOCUMENT (STAYS ON DEVICE) */}
-          <div className="flex flex-col rounded-2xl border border-slate-800 bg-slate-900/70">
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+          <div
+            className={`flex-col rounded-2xl border border-slate-800 bg-slate-900/70 ${
+              mobilePanel === "input" ? "flex" : "hidden lg:flex"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3.5 sm:px-5">
               <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-sky-400" />
+                <FileText className="h-4 w-4 text-sky-400" aria-hidden="true" />
                 <h2 className="text-sm font-semibold text-white">
                   Your Private Document
                 </h2>
@@ -398,35 +437,36 @@ export default function CloakFlowDashboard() {
               <textarea
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                rows={11}
+                rows={10}
                 aria-label="Paste your private document here"
                 placeholder="Paste a contract, medical report, email, or invoice..."
                 className="w-full resize-none rounded-xl border border-slate-800 bg-slate-950/90 p-3.5 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:border-sky-500/70 focus:outline-none"
               />
 
-              {/* Multimodal Image Attachment */}
+              {/* Multimodal Image / Mobile Camera Attachment */}
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept="image/*"
                     onChange={handleFileChange}
                     className="hidden"
                   />
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
                   >
-                    <ImagePlus className="h-3.5 w-3.5 text-sky-400" />
-                    Attach Receipt / Contract Image
+                    <ImagePlus className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                    Attach Photo / Receipt
                   </button>
                   {imageFile && (
                     <span className="inline-flex items-center gap-2 rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs text-sky-300 ring-1 ring-sky-500/25">
                       {imageFile.name}
                       <button
                         type="button"
+                        aria-label="Remove attached image"
                         onClick={clearImage}
                         className="text-slate-400 hover:text-white"
                       >
@@ -438,15 +478,15 @@ export default function CloakFlowDashboard() {
               </div>
             </div>
 
-            {/* ACTION BUTTONS */}
-            <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-slate-800 px-5 py-4">
+            {/* DESKTOP ACTION BUTTONS (Mobile uses the sticky thumb bar below) */}
+            <div className="mt-auto hidden flex-wrap items-center gap-3 border-t border-slate-800 px-5 py-4 lg:flex">
               <button
                 type="button"
                 disabled={isAnalyzing}
                 onClick={() => runAnalysis("quick_summary")}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50 sm:text-sm"
               >
-                <Cpu className="h-4 w-4" />
+                <Cpu className="h-4 w-4" aria-hidden="true" />
                 {isAnalyzing && activeTask === "quick_summary"
                   ? "Scanning Locally..."
                   : "Quick Local Summary (Free)"}
@@ -458,7 +498,7 @@ export default function CloakFlowDashboard() {
                 onClick={() => runAnalysis("deep_audit")}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-50 sm:text-sm"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {isAnalyzing && activeTask !== "quick_summary"
                   ? "Running Hybrid Audit..."
                   : "Deep Safe Audit (Hybrid)"}
@@ -467,7 +507,11 @@ export default function CloakFlowDashboard() {
           </div>
 
           {/* RIGHT: SAFE MASKED VIEW (WHAT AI ACTUALLY SEES) */}
-          <div className="flex flex-col rounded-2xl border border-emerald-500/25 bg-slate-900/70">
+          <div
+            className={`flex-col rounded-2xl border border-emerald-500/25 bg-slate-900/70 ${
+              mobilePanel === "masked" ? "flex" : "hidden lg:flex"
+            }`}
+          >
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -771,6 +815,35 @@ export default function CloakFlowDashboard() {
           )}
         </section>
       </main>
+
+      {/* STICKY MOBILE BOTTOM ACTION BAR (Thumb-Friendly + Safe-Area Padded) */}
+      <div className="mobile-bottom-bar fixed right-0 bottom-0 left-0 z-30 border-t border-slate-800/90 bg-[#090d16]/95 pt-3 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-2xl items-center gap-2.5">
+          <button
+            type="button"
+            disabled={isAnalyzing}
+            onClick={() => runAnalysis("quick_summary")}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition active:scale-[0.98] disabled:opacity-50"
+          >
+            <Cpu className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {isAnalyzing && activeTask === "quick_summary"
+              ? "Scanning..."
+              : "Quick Local"}
+          </button>
+
+          <button
+            type="button"
+            disabled={isAnalyzing}
+            onClick={() => runAnalysis("deep_audit")}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition active:scale-[0.98] disabled:opacity-50"
+          >
+            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {isAnalyzing && activeTask !== "quick_summary"
+              ? "Auditing..."
+              : "Deep Safe Audit"}
+          </button>
+        </div>
+      </div>
 
       <FirebaseConfigDialog
         open={configModalOpen}

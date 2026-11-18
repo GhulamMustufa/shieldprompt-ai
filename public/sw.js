@@ -1,5 +1,13 @@
-const CACHE_NAME = "cloakflow-ai-offline-v1";
-const PRECACHE_URLS = ["/", "/manifest.json", "/icon.svg", "/slides.html"];
+const CACHE_NAME = "cloakflow-ai-offline-v2";
+const PRECACHE_URLS = [
+  "/",
+  "/manifest.json",
+  "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/apple-touch-icon.png",
+  "/slides.html",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
