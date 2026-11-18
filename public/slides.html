@@ -4,25 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CloakFlow AI — #BuildHybridAI 2026 Pitch Deck</title>
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     body {
+      margin: 0;
       background: #090d16;
       color: #f1f5f9;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       overflow: hidden;
-    }
-    .slide {
-      display: none;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-    .slide.active {
+      min-height: 100vh;
       display: flex;
-      opacity: 1;
-      transform: translateY(0);
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem;
     }
+    header, main, footer { width: 100%; max-width: 64rem; margin: 0 auto; }
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    footer { border-top: 1px solid #1e293b; padding-top: 1rem; }
+    main { flex: 1; display: flex; align-items: center; justify-content: center; }
+    .slide { display: none; width: 100%; flex-direction: column; }
+    .slide.active { display: flex; }
+    .text-center { text-align: center; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
+    .card { border-radius: 1rem; border: 1px solid #1e293b; background: #0f172a; padding: 1.25rem; }
+    .btn { cursor: pointer; border-radius: 0.75rem; border: 1px solid #334155; background: #1e293b; color: #f8fafc; padding: 0.55rem 1rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; }
+    .btn-primary { background: #38bdf8; color: #020617; border-color: #38bdf8; }
+    .pill { display: inline-block; border-radius: 999px; border: 1px solid #1e293b; background: #0f172a; padding: 0.3rem 0.75rem; font-size: 0.75rem; color: #cbd5e1; }
+    .sim-box { margin-top: 1rem; border-radius: 0.75rem; border: 1px solid #1e293b; background: #020617; padding: 1rem; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; color: #cbd5e1; }
+    h1 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.15; margin: 1rem 0; }
+    h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); margin: 0.25rem 0 1.25rem; }
+    p { color: #cbd5e1; line-height: 1.6; }
+    code { background: #1e293b; padding: 0.1rem 0.35rem; border-radius: 0.3rem; font-size: 0.85em; }
   </style>
 </head>
 <body class="flex h-screen w-screen flex-col justify-between p-6 md:p-10 antialiased">
@@ -63,7 +76,7 @@
       </p>
       <div class="flex flex-wrap justify-center gap-3 text-xs text-slate-300">
         <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">⚡ On-Device Gemini Nano</span>
-        <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">☁️ Cloud Gemini 2.5 Flash</span>
+        <span class="pill">☁️ Cloud Gemini 3.5 Flash-Lite</span>
         <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">📶 Works Offline</span>
       </div>
     </section>
@@ -106,7 +119,7 @@
         <div class="rounded-2xl border border-violet-500/30 bg-slate-900 p-5">
           <div class="mb-2 text-xs font-mono text-violet-400">PREFER_IN_CLOUD</div>
           <h3 class="mb-2 text-base font-bold text-white">3. Deep Safe Audit</h3>
-          <p class="text-sm text-slate-300">Only the safe masked text goes to Cloud Gemini 2.5 Flash for deep legal/financial advice, then names restore locally.</p>
+          <p class="text-sm text-slate-300">Only verified masked text goes to Cloud Gemini 3.5 Flash-Lite for deep legal/financial advice, then safe labels restore locally.</p>
         </div>
       </div>
     </section>
@@ -141,8 +154,8 @@
           <p class="mt-1 text-sm text-slate-400">Protects API quota with reCAPTCHA Enterprise and updates Gemini model versions remotely with zero redeploy.</p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <div class="font-semibold text-white">✅ Multimodal Ready</div>
-          <p class="mt-1 text-sm text-slate-400">Attach invoice or contract photos alongside text for instant hybrid analysis.</p>
+          <div class="font-semibold text-white">✅ Fail-Closed Privacy Shield</div>
+          <p class="mt-1 text-sm text-slate-400">Cloud image uploads are blocked until verified redaction exists; JPEG/PNG attachments stay strictly on-device.</p>
         </div>
         <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
           <div class="font-semibold text-white">✅ Installable Cross-Platform PWA</div>
@@ -199,7 +212,7 @@
 <div class="text-emerald-300">&gt; Result: App keeps summarizing smoothly with 0 errors and $0.00 cloud cost!</div>`;
       } else {
         box.innerHTML = `<div class="text-sky-400 font-bold">MODE: InferenceMode.PREFER_IN_CLOUD (Zero-Leak Cloud Audit)</div>
-<div>&gt; Sent to Cloud Gemini 2.5 Flash: ONLY safe masked text ([PERSON_1], [ACCOUNT_1])</div>
+<div>&gt; Sent to Cloud Gemini 3.5 Flash-Lite: ONLY verified masked text ([PERSON_1], [ACCOUNT_1])</div>
 <div>&gt; Cloud found 3 unfair contract traps &amp; drafted a polite counter-offer</div>
 <div class="text-emerald-300">&gt; Local browser restored "Sarah Chen" right on screen before displaying!</div>`;
       }

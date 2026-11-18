@@ -27,7 +27,8 @@ import {
 } from "lucide-react";
 import {
   maskSensitiveData,
-  restoreSensitiveData,
+  restoreSensitiveDataSafe,
+  verifyPrivacyBeforeCloud,
 } from "@/lib/privacy-vault";
 import { SAMPLE_DOCUMENTS } from "@/lib/sample-documents";
 import {
@@ -36,8 +37,14 @@ import {
   type UserRoutingPreference,
 } from "@/lib/hybrid-router";
 import {
+  checkOnDeviceModelAvailability,
   executeHybridAnalysis,
   getStoredFirebaseConfig,
+  initializeOnDeviceNanoModel,
+  MAX_IMAGE_BYTES,
+  MAX_TEXT_INPUT_CHARS,
+  ON_DEVICE_IMAGE_MIME_TYPES,
+  type OnDeviceAvailability,
 } from "@/lib/firebase-ai-client";
 import type { HybridAnalysisResult } from "@/lib/local-hybrid-fallback";
 import {
@@ -66,11 +73,20 @@ export default function CloakFlowDashboard() {
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [imageValidationError, setImageValidationError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const [customSecrets, setCustomSecrets] = useState<string[]>([]);
+  const [nanoAvailability, setNanoAvailability] =
+    useState<OnDeviceAvailability>("unavailable");
+  const [nanoDownloadProgress, setNanoDownloadProgress] = useState<number | null>(null);
+  const [nanoInitError, setNanoInitError] = useState<string | null>(null);
+
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [streamChars, setStreamChars] = useState(0);
   const [activeTask, setActiveTask] = useState<HybridTaskType>("deep_audit");
   const [result, setResult] = useState<HybridAnalysisResult | null>(null);
+  const [viewingHistoryRecord, setViewingHistoryRecord] = useState(false);
   const [showRestoredNames, setShowRestoredNames] = useState(true);
   const [copiedReply, setCopiedReply] = useState(false);
   const [history, setHistory] = useState<SavedAuditRecord[]>([]);
@@ -80,6 +96,7 @@ export default function CloakFlowDashboard() {
     setBrowserOnline(navigator.onLine);
     setFirebaseConnected(Boolean(getStoredFirebaseConfig()));
     setHistory(loadAuditHistory());
+    checkOnDeviceModelAvailability().then(setNanoAvailability);
 
     const onOnline = () => setBrowserOnline(true);
     const onOffline = () => setBrowserOnline(false);
@@ -91,12 +108,22 @@ export default function CloakFlowDashboard() {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    };
+  }, [imagePreviewUrl]);
+
   const sessionStats = useMemo(() => computeSessionStats(history), [history]);
 
   const isOnline = browserOnline && !simulateOffline;
+  const hasOnDeviceModel = nanoAvailability === "available";
 
-  // Stage 1 runs 100% ON-DEVICE instantaneously on every edit
-  const maskResult = useMemo(() => maskSensitiveData(rawText), [rawText]);
+  // Stage 1 runs 100% locally in memory (multi-layer regex + user-reviewed custom secrets)
+  const maskResult = useMemo(
+    () => maskSensitiveData(rawText, { customSecrets }),
+    [rawText, customSecrets]
+  );
 
   const activeRoute = useMemo(
     () =>
@@ -104,10 +131,21 @@ export default function CloakFlowDashboard() {
         task: imageFile ? "multimodal_scan" : activeTask,
         preference: routingPreference,
         isOnline,
-        hasOnDeviceModel: true,
+        hasOnDeviceModel,
         hasImageAttachment: Boolean(imageFile),
       }),
-    [activeTask, routingPreference, isOnline, imageFile]
+    [activeTask, routingPreference, isOnline, hasOnDeviceModel, imageFile]
+  );
+
+  const cloudPrivacyGate = useMemo(
+    () =>
+      verifyPrivacyBeforeCloud({
+        maskedText: maskResult.maskedText,
+        secrets: maskResult.secrets,
+        hasUnredactedImage: Boolean(imageFile),
+        targetIsCloud: activeRoute.firebaseMode !== "ONLY_ON_DEVICE",
+      }),
+    [maskResult.maskedText, maskResult.secrets, imageFile, activeRoute.firebaseMode]
   );
 
   const handleSelectPreset = (id: string) => {
@@ -115,12 +153,33 @@ export default function CloakFlowDashboard() {
     if (!preset) return;
     setSelectedPresetId(id);
     setRawText(preset.content);
+    setCustomSecrets([]);
     setResult(null);
+    setViewingHistoryRecord(false);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setImageValidationError(null);
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setImageValidationError(
+        "Image exceeds 10 MB limit. Choose a smaller JPEG or PNG file."
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (!ON_DEVICE_IMAGE_MIME_TYPES.has(file.type)) {
+      setImageValidationError(
+        "Only JPEG and PNG are supported for strictly On-Device Gemini Nano analysis (cloud image uploads are disabled)."
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
+    if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
     setImageFile(file);
     const url = URL.createObjectURL(file);
     setImagePreviewUrl(url);
@@ -130,7 +189,39 @@ export default function CloakFlowDashboard() {
     if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
     setImageFile(null);
     setImagePreviewUrl(null);
+    setImageValidationError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleInitializeNano = async () => {
+    setNanoInitError(null);
+    setNanoDownloadProgress(0);
+    try {
+      const nextStatus = await initializeOnDeviceNanoModel(
+        (progress) => setNanoDownloadProgress(Math.round(progress * 100)),
+        Boolean(imageFile)
+      );
+      setNanoAvailability(nextStatus);
+      if (nextStatus !== "available") {
+        setNanoInitError(
+          `Chrome Gemini Nano status: ${nextStatus}. Ensure Prompt API flags are enabled in Desktop Chrome.`
+        );
+      }
+    } catch {
+      setNanoInitError(
+        "Could not initialize Chrome Gemini Nano. Check chrome://on-device-internals."
+      );
+    } finally {
+      setNanoDownloadProgress(null);
+    }
+  };
+
+  const handleApproveUncertain = (value: string) => {
+    setCustomSecrets((prev) =>
+      prev.some((item) => item.toLowerCase() === value.toLowerCase())
+        ? prev
+        : [...prev, value]
+    );
   };
 
   const runAnalysis = async (task: "quick_summary" | "deep_audit") => {
@@ -139,27 +230,39 @@ export default function CloakFlowDashboard() {
     const effectiveTask = imageFile ? "multimodal_scan" : task;
     setActiveTask(effectiveTask);
     setIsAnalyzing(true);
+    setStreamChars(0);
+    setViewingHistoryRecord(false);
+
+    const latestAvailability = await checkOnDeviceModelAvailability(
+      Boolean(imageFile)
+    );
+    setNanoAvailability(latestAvailability);
 
     const route = decideHybridRoute({
       task: effectiveTask,
       preference: routingPreference,
       isOnline,
-      hasOnDeviceModel: true,
+      hasOnDeviceModel: latestAvailability === "available",
       hasImageAttachment: Boolean(imageFile),
     });
 
     const output = await executeHybridAnalysis({
       maskedText: maskResult.maskedText,
+      secrets: maskResult.secrets,
       task: effectiveTask,
       firebaseMode: route.firebaseMode,
       isOnline,
       imageFile,
+      onStreamChunk: (partial) => setStreamChars(partial.length),
     });
 
     setResult(output);
     const presetTitle =
       SAMPLE_DOCUMENTS.find((d) => d.id === selectedPresetId)?.title ||
       "Custom Document";
+    const safePreview = cloudPrivacyGate.passed
+      ? maskResult.maskedText.slice(0, 120)
+      : "[Preview omitted — privacy verification blocked]";
     const updatedHistory = saveAuditHistoryRecord({
       id: `${Date.now()}`,
       title: imageFile ? `${presetTitle} + Image` : presetTitle,
@@ -167,10 +270,11 @@ export default function CloakFlowDashboard() {
         hour: "2-digit",
         minute: "2-digit",
       }),
-      maskedPreview: maskResult.maskedText.slice(0, 120),
+      maskedPreview: safePreview,
       secretsHidden: maskResult.secrets.length,
       bytesProtected: maskResult.bytesProtected,
-      cloudCostSavedUsd: route.cloudCostSavedUsd,
+      cloudCostSavedUsd:
+        output.engineUsed === "ON_DEVICE" ? route.cloudCostSavedUsd : 0,
       result: output,
     });
     setHistory(updatedHistory);
@@ -184,16 +288,49 @@ export default function CloakFlowDashboard() {
         maskedText: maskResult.maskedText,
         secretsRedactedLocally: maskResult.secrets.length,
         hasMultimodalImage: Boolean(imageFile),
+        privacyGatePassed: cloudPrivacyGate.passed,
+        rawPiiBytesDetected: cloudPrivacyGate.rawPiiBytesDetected,
+        privacyViolations: cloudPrivacyGate.violations,
       }),
-    [activeRoute.firebaseMode, maskResult.maskedText, maskResult.secrets.length, imageFile]
+    [
+      activeRoute.firebaseMode,
+      maskResult.maskedText,
+      maskResult.secrets.length,
+      imageFile,
+      cloudPrivacyGate.passed,
+      cloudPrivacyGate.rawPiiBytesDetected,
+      cloudPrivacyGate.violations,
+    ]
   );
 
+  // Never cross-contaminate historical records with the currently edited document's vault
+  const canRestoreCurrentVault = showRestoredNames && !viewingHistoryRecord;
+
   const formatOutput = (text: string) =>
-    showRestoredNames ? restoreSensitiveData(text, maskResult.vault) : text;
+    canRestoreCurrentVault
+      ? restoreSensitiveDataSafe(text, maskResult, { context: "display" }).text
+      : text;
+
+  const safeReplyRestore = useMemo(() => {
+    if (!result) {
+      return { text: "", restoredTokens: [], blockedTokens: [], unknownTokens: [] };
+    }
+    if (!canRestoreCurrentVault) {
+      return {
+        text: result.safeReplyDraft,
+        restoredTokens: [],
+        blockedTokens: [],
+        unknownTokens: [],
+      };
+    }
+    return restoreSensitiveDataSafe(result.safeReplyDraft, maskResult, {
+      context: "outbound_reply",
+    });
+  }, [result, canRestoreCurrentVault, maskResult]);
 
   const handleCopyReply = async () => {
     if (!result) return;
-    await navigator.clipboard.writeText(formatOutput(result.safeReplyDraft));
+    await navigator.clipboard.writeText(safeReplyRestore.text);
     setCopiedReply(true);
     setTimeout(() => setCopiedReply(false), 1800);
   };
@@ -312,15 +449,38 @@ export default function CloakFlowDashboard() {
                 <Cloud className="h-4 w-4" />
               )}
             </div>
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-sky-300">
-                2. Firebase Mode: {activeRoute.firebaseMode}
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold text-sky-300">
+                <span>2. Mode: {activeRoute.firebaseMode}</span>
+                <span className="font-normal text-slate-400">
+                  Nano: {nanoAvailability}
+                </span>
               </div>
               <div className="truncate text-xs text-slate-300">
-                {activeRoute.expectedTarget === "ON_DEVICE"
-                  ? "Runs locally ($0.00 · works offline)"
-                  : "Safe masked text only -> Cloud Gemini"}
+                {nanoDownloadProgress !== null
+                  ? `Downloading Gemini Nano: ${nanoDownloadProgress}%`
+                  : activeRoute.expectedTarget === "ON_DEVICE"
+                    ? "Target: Chrome Gemini Nano ($0.00)"
+                    : "Target: Verified masked text -> Cloud Gemini"}
               </div>
+              {(nanoAvailability === "downloadable" ||
+                nanoAvailability === "downloading") && (
+                <button
+                  type="button"
+                  disabled={nanoDownloadProgress !== null}
+                  onClick={handleInitializeNano}
+                  className="mt-1 rounded bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/30 disabled:opacity-50"
+                >
+                  {nanoDownloadProgress !== null
+                    ? `Initializing (${nanoDownloadProgress}%)...`
+                    : "Initialize Gemini Nano"}
+                </button>
+              )}
+              {nanoInitError && (
+                <div className="mt-1 text-[11px] text-amber-300">
+                  {nanoInitError}
+                </div>
+              )}
             </div>
           </div>
 
@@ -330,11 +490,16 @@ export default function CloakFlowDashboard() {
             </div>
             <div className="min-w-0">
               <div className="text-xs font-semibold text-violet-300">
-                3. Private Data Leaked
+                3. Cloud Privacy Gate
               </div>
               <div className="truncate text-xs text-slate-300">
-                0 bytes sent raw ·{" "}
-                {result ? `Last scan: ${result.latencyMs}ms` : "Ready to scan"}
+                {cloudPrivacyGate.passed
+                  ? "Verified safe (0 raw PII)"
+                  : "Cloud blocked (unmasked/image)"}{" "}
+                ·{" "}
+                {result
+                  ? `${result.engineUsed} (${result.latencyMs}ms)`
+                  : "Ready to scan"}
               </div>
             </div>
           </div>
@@ -362,13 +527,14 @@ export default function CloakFlowDashboard() {
             ))}
           </div>
 
-          {/* Routing Mode Selector */}
-          <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+          {/* Routing Mode Selector (supports all 4 Firebase InferenceModes) */}
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
             {(
               [
                 { id: "auto", label: "Auto Hybrid" },
-                { id: "force_on_device", label: "On-Device Only" },
-                { id: "force_cloud", label: "Cloud Deep" },
+                { id: "force_on_device", label: "Only On-Device" },
+                { id: "force_cloud", label: "Prefer Cloud" },
+                { id: "only_in_cloud", label: "Only Cloud" },
               ] as const
             ).map((opt) => (
               <button
@@ -436,20 +602,24 @@ export default function CloakFlowDashboard() {
             <div className="p-4">
               <textarea
                 value={rawText}
-                onChange={(e) => setRawText(e.target.value)}
+                onChange={(e) => {
+                  setRawText(e.target.value);
+                  setViewingHistoryRecord(false);
+                }}
+                maxLength={MAX_TEXT_INPUT_CHARS}
                 rows={10}
                 aria-label="Paste your private document here"
                 placeholder="Paste a contract, medical report, email, or invoice..."
                 className="w-full resize-none rounded-xl border border-slate-800 bg-slate-950/90 p-3.5 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:border-sky-500/70 focus:outline-none"
               />
 
-              {/* Multimodal Image / Mobile Camera Attachment */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              {/* Multimodal Image Attachment (Strictly On-Device Only — Cloud Upload Disabled) */}
+              <div className="mt-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png"
                     onChange={handleFileChange}
                     className="hidden"
                   />
@@ -459,11 +629,11 @@ export default function CloakFlowDashboard() {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
                   >
                     <ImagePlus className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-                    Attach Photo / Receipt
+                    Attach JPEG/PNG (On-Device Only)
                   </button>
                   {imageFile && (
-                    <span className="inline-flex items-center gap-2 rounded-lg bg-sky-500/10 px-2.5 py-1 text-xs text-sky-300 ring-1 ring-sky-500/25">
-                      {imageFile.name}
+                    <span className="inline-flex items-center gap-2 rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200 ring-1 ring-amber-500/30">
+                      {imageFile.name} (On-Device Only · Cloud Blocked)
                       <button
                         type="button"
                         aria-label="Remove attached image"
@@ -475,6 +645,12 @@ export default function CloakFlowDashboard() {
                     </span>
                   )}
                 </div>
+                <p className="text-[11px] text-slate-400">
+                  Cloud image uploads are disabled until verified visual redaction is built. Attached JPEG/PNG files run strictly on-device (Chrome Gemini Nano) and never leave your browser.
+                </p>
+                {imageValidationError && (
+                  <p className="text-xs text-rose-300">{imageValidationError}</p>
+                )}
               </div>
             </div>
 
@@ -556,6 +732,28 @@ export default function CloakFlowDashboard() {
                 )}
               </div>
 
+              {/* Uncertain Detections — Human Review Before Cloud Sync */}
+              {maskResult.uncertainDetections.length > 0 && (
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
+                  <div className="mb-1.5 text-xs font-semibold text-amber-300">
+                    Review Uncertain Items ({maskResult.uncertainDetections.length}) — Click to Mask Locally:
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {maskResult.uncertainDetections.map((item) => (
+                      <button
+                        key={item.value}
+                        type="button"
+                        title={item.reason}
+                        onClick={() => handleApproveUncertain(item.value)}
+                        className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-slate-950 px-2 py-1 text-xs text-amber-200 transition hover:bg-amber-500/20"
+                      >
+                        <span>+ Mask &ldquo;{item.value}&rdquo;</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs text-slate-300">
                 <span className="font-semibold text-sky-300">Why this route: </span>
                 {activeRoute.reason}
@@ -587,19 +785,38 @@ export default function CloakFlowDashboard() {
                     {result.riskLevel} RISK ({result.riskScore}/100)
                   </span>
 
-                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-medium text-sky-300 ring-1 ring-sky-500/30">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
+                      result.engineUsed === "ON_DEVICE"
+                        ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/35"
+                        : result.engineUsed === "IN_CLOUD"
+                          ? "bg-sky-500/15 text-sky-300 ring-sky-500/30"
+                          : "bg-amber-500/15 text-amber-300 ring-amber-500/35"
+                    }`}
+                  >
                     {result.engineUsed === "ON_DEVICE" ? (
                       <Cpu className="h-3.5 w-3.5" />
-                    ) : (
+                    ) : result.engineUsed === "IN_CLOUD" ? (
                       <Cloud className="h-3.5 w-3.5" />
+                    ) : (
+                      <AlertTriangle className="h-3.5 w-3.5" />
                     )}
                     {result.providerLabel}
                   </span>
 
                   <span className="text-xs text-slate-400">
-                    {result.latencyMs}ms · Mode: {result.firebaseMode}
+                    {result.latencyMs}ms · Mode: {result.firebaseMode} · Source:{" "}
+                    {result.actualInferenceSource ?? "none (fallback)"}
+                    {streamChars > 0 && result.isLiveFirebase
+                      ? ` · Streamed ${streamChars} chars`
+                      : ""}
                   </span>
                 </div>
+                {viewingHistoryRecord && (
+                  <p className="text-xs text-amber-300">
+                    Viewing saved history record (masked tokens preserved to prevent cross-document vault leakage).
+                  </p>
+                )}
 
                 <h3 className="text-lg font-bold text-white">
                   {formatOutput(result.headline)}
@@ -689,8 +906,14 @@ export default function CloakFlowDashboard() {
                 </button>
               </div>
               <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-300">
-                {formatOutput(result.safeReplyDraft)}
+                {safeReplyRestore.text}
               </pre>
+              {safeReplyRestore.blockedTokens.length > 0 && (
+                <div className="mt-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                  Security Shield: Kept sensitive placeholders masked in outbound reply (
+                  {safeReplyRestore.blockedTokens.join(", ")}) to prevent accidental secret leakage.
+                </div>
+              )}
             </div>
 
             {/* LIVE ZERO-LEAK PAYLOAD PROOF (Native <details> Disclosure) */}
@@ -699,7 +922,11 @@ export default function CloakFlowDashboard() {
                 <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
                 <Code2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                 <span>
-                  Inspect Exact Firebase Network Payload Proof (0 bytes of raw private info sent)
+                  Inspect Exact Firebase Network Payload Proof (
+                  {cloudPrivacyGate.passed
+                    ? "Verified: 0 raw PII bytes, 0 unredacted images"
+                    : "Cloud Upload Blocked by Privacy Gate"}
+                  )
                 </span>
               </summary>
               <div className="border-t border-slate-800 px-4 py-3">
@@ -738,6 +965,12 @@ export default function CloakFlowDashboard() {
                 Cloud:{" "}
                 <strong className="text-sky-300">
                   {sessionStats.cloudScans}
+                </strong>
+              </span>
+              <span>
+                Demo Fallback:{" "}
+                <strong className="text-amber-300">
+                  {sessionStats.demoFallbackScans}
                 </strong>
               </span>
               <span>
@@ -782,7 +1015,10 @@ export default function CloakFlowDashboard() {
                   <div className="flex items-start justify-between gap-2">
                     <button
                       type="button"
-                      onClick={() => setResult(item.result)}
+                      onClick={() => {
+                        setViewingHistoryRecord(true);
+                        setResult(item.result);
+                      }}
                       className="text-left"
                     >
                       <div className="text-xs font-semibold text-white hover:text-sky-300">
@@ -791,8 +1027,10 @@ export default function CloakFlowDashboard() {
                       <div className="mt-0.5 text-xs text-slate-400">
                         {item.createdAt} · {item.secretsHidden} secrets hidden ·{" "}
                         {item.result.engineUsed === "ON_DEVICE"
-                          ? "On-Device"
-                          : "Cloud"}
+                          ? "On-Device AI"
+                          : item.result.engineUsed === "IN_CLOUD"
+                            ? "Cloud AI"
+                            : "Demo Fallback"}
                       </div>
                     </button>
                     <button

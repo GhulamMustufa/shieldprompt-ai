@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { X, CheckCircle2, Flame, ShieldCheck } from "lucide-react";
 import {
+  DEFAULT_CLOUD_MODEL,
   getStoredFirebaseConfig,
   saveFirebaseConfig,
   type RuntimeFirebaseConfig,
@@ -26,7 +27,7 @@ export function FirebaseConfigDialog({
   const [projectId, setProjectId] = useState("");
   const [appId, setAppId] = useState("");
   const [authDomain, setAuthDomain] = useState("");
-  const [cloudModel, setCloudModel] = useState("gemini-2.5-flash");
+  const [cloudModel, setCloudModel] = useState(DEFAULT_CLOUD_MODEL);
   const [recaptchaKey, setRecaptchaKey] = useState("");
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export function FirebaseConfigDialog({
       setProjectId(existing.projectId || "");
       setAppId(existing.appId || "");
       setAuthDomain(existing.authDomain || "");
-      setCloudModel(existing.cloudModel || "gemini-2.5-flash");
+      setCloudModel(existing.cloudModel || DEFAULT_CLOUD_MODEL);
       setRecaptchaKey(existing.recaptchaEnterpriseKey || "");
     }
   }, [open]);
@@ -109,7 +110,7 @@ export function FirebaseConfigDialog({
       appId: appId.trim(),
       authDomain:
         authDomain.trim() || `${projectId.trim()}.firebaseapp.com`,
-      cloudModel: cloudModel.trim() || "gemini-2.5-flash",
+      cloudModel: cloudModel.trim() || DEFAULT_CLOUD_MODEL,
       recaptchaEnterpriseKey: recaptchaKey.trim() || undefined,
     };
 
@@ -225,7 +226,7 @@ export function FirebaseConfigDialog({
               type="text"
               value={cloudModel}
               onChange={(e) => setCloudModel(e.target.value)}
-              placeholder="gemini-2.5-flash"
+              placeholder={DEFAULT_CLOUD_MODEL}
               className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
             />
           </label>
