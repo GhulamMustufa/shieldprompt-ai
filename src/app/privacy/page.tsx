@@ -1,14 +1,14 @@
 import Link from "next/link";
 import {
-  Shield,
   ShieldCheck,
   Lock,
   ArrowRight,
-  CheckCircle2,
   AlertTriangle,
   ServerOff,
   EyeOff,
   Cpu,
+  CheckCircle2,
+  ChevronDown,
 } from "lucide-react";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
@@ -16,7 +16,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 export const metadata = {
   title: "Privacy Architecture — ShieldPrompt",
   description:
-    "A detailed, transparent breakdown of how ShieldPrompt shields your sensitive personal, financial, and medical information.",
+    "How ShieldPrompt keeps your sensitive personal, financial, and confidential details protected on your device.",
 };
 
 export default function PrivacyPage() {
@@ -31,144 +31,141 @@ export default function PrivacyPage() {
             <span>Zero-Leak Architecture</span>
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-            Privacy Architecture & Security
+            Privacy First. Always.
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            We believe you shouldn&apos;t have to sacrifice your private information
-            to benefit from AI. Here is the technical explanation of how ShieldPrompt
-            safeguards your documents.
+            You shouldn&apos;t have to surrender your personal data to understand a document.
+            Here is how ShieldPrompt keeps your sensitive information safe on your device.
           </p>
         </div>
 
-        {/* Core Principles Grid */}
-        <div className="mt-12 space-y-8">
-          {/* Principle 1 */}
+        {/* 4 Clear Trust Pillars */}
+        <div className="mt-12 space-y-6">
+          {/* Pillar 1 */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
                 <Lock className="h-5 w-5" />
               </div>
-              <h2 className="text-lg font-bold text-white">
-                1. 100% In-RAM Local Masking
-              </h2>
+              <div>
+                <h2 className="text-base font-bold text-white sm:text-lg">
+                  1. Private details stay on your device
+                </h2>
+                <p className="text-xs text-slate-400">Your real information is never sent to external servers.</p>
+              </div>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              When you paste or upload a document, ShieldPrompt scans it entirely
-              inside your browser memory (RAM) using client-side TypeScript.
-              Sensitive identifiers — including names, bank accounts (IBANs),
-              emails, phone numbers, government IDs, and salaries — are mapped
-              to generic placeholders like <code className="text-emerald-300">[PERSON_1]</code> and <code className="text-emerald-300">[ACCOUNT_1]</code>.
-              The vault holding the real values stays in your browser and is
-              never transmitted.
+              When you paste or upload a document, ShieldPrompt instantly spots private details — like
+              names, bank account numbers, emails, phone numbers, and compensation amounts — entirely
+              within your web browser. It swaps them for safe tags like <code className="text-emerald-300">[PERSON_1]</code> and <code className="text-emerald-300">[ACCOUNT_1]</code>.
             </p>
           </section>
 
-          {/* Principle 2 */}
+          {/* Pillar 2 */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400 ring-1 ring-rose-500/30">
                 <AlertTriangle className="h-5 w-5" />
               </div>
-              <h2 className="text-lg font-bold text-white">
-                2. Fail-Closed Privacy Gate
-              </h2>
+              <div>
+                <h2 className="text-base font-bold text-white sm:text-lg">
+                  2. Automatic safety lock before cloud calls
+                </h2>
+                <p className="text-xs text-slate-400">Zero data leaves if any private detail is still visible.</p>
+              </div>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Before any cloud AI request is dispatched, our client-side gate
-              (<code className="text-sky-300">verifyPrivacyBeforeCloud()</code>) performs an
-              exhaustive verification on the masked text. If a single unmasked
-              bank account, phone number, email, or unredacted image is detected,
-              the request is hard-blocked immediately. Zero bytes leave your machine.
+              Before anything touches cloud AI, an automated security check verifies that no real names,
+              accounts, or phone numbers remain. If even one private detail is detected, the cloud request
+              stops immediately. Zero private bytes leave your computer.
             </p>
           </section>
 
-          {/* Principle 3 */}
+          {/* Pillar 3 */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
                 <ServerOff className="h-5 w-5" />
               </div>
-              <h2 className="text-lg font-bold text-white">
-                3. Multimodal Image Privacy Invariant
-              </h2>
+              <div>
+                <h2 className="text-base font-bold text-white sm:text-lg">
+                  3. Photos never upload to the cloud
+                </h2>
+                <p className="text-xs text-slate-400">Attached images are processed strictly on your computer.</p>
+              </div>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Unlike plain text, images often contain embedded faces, stamps,
-              or handwritten signatures that regex cannot redact. Because visual
-              bounding-box redaction is still in development, ShieldPrompt enforces
-              a strict rule: <strong>raw photos are NEVER uploaded to cloud AI</strong>.
-              Attached JPEG and PNG files run strictly on-device via Chrome
-              Gemini Nano.
+              Photos often include faces, signatures, or official stamps that are hard to hide completely.
+              For your safety, ShieldPrompt never uploads your document photos to cloud AI. Image review
+              runs 100% on-device using Chrome Gemini Nano.
             </p>
           </section>
 
-          {/* Principle 4 */}
+          {/* Pillar 4 */}
           <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
                 <EyeOff className="h-5 w-5" />
               </div>
-              <h2 className="text-lg font-bold text-white">
-                4. Outbound Prompt-Injection Exfiltration Shield
-              </h2>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              Malicious contracts can attempt prompt injection to trick an AI
-              model into echoing secret placeholders in a generated reply.
-              ShieldPrompt&apos;s restoration engine safely restores benign names for
-              on-screen reading, but <strong>strictly blocks</strong> high-sensitivity
-              tokens (bank accounts, passport IDs, phones, emails) from being
-              restored into outbound reply drafts.
-            </p>
-          </section>
-
-          {/* Principle 5 */}
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:p-8">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30">
-                <Cpu className="h-5 w-5" />
+              <div>
+                <h2 className="text-base font-bold text-white sm:text-lg">
+                  4. Safe replies that don&apos;t leak secrets
+                </h2>
+                <p className="text-xs text-slate-400">Bank accounts and IDs are kept out of generated replies.</p>
               </div>
-              <h2 className="text-lg font-bold text-white">
-                5. Transparent Hybrid Routing
-              </h2>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              ShieldPrompt gives you complete control over which model processes your
-              cloaked text:
+              When the AI generates a suggested negotiation reply, ShieldPrompt restores benign names on
+              your screen so it reads naturally, but intentionally leaves out sensitive details like bank
+              account numbers and government IDs so you never accidentally paste secrets into an email.
             </p>
-            <ul className="mt-3 space-y-2 text-xs text-slate-300 list-disc list-inside">
-              <li>
-                <strong>On-Device Only:</strong> Runs strictly on your hardware
-                via Chrome Gemini Nano at $0.00 cloud cost, even when offline.
-              </li>
-              <li>
-                <strong>Prefer Cloud:</strong> Sends only cloaked text to Cloud
-                Gemini (gemini-3.5-flash-lite) for deep multi-page reasoning,
-                with automatic on-device fallback if connectivity is lost.
-              </li>
-              <li>
-                <strong>Automatic (Recommended):</strong> Balances speed,
-                availability, and depth automatically.
-              </li>
-            </ul>
           </section>
         </div>
 
+        {/* Collapsible Technical Details for Judges / Developers */}
+        <div className="mt-10">
+          <details className="group rounded-2xl border border-slate-800 bg-slate-900/40 p-5 transition">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold text-slate-300 hover:text-white">
+              <span className="flex items-center gap-2">
+                <Cpu className="h-4 w-4 text-sky-400" />
+                Technical Specifications &amp; Security Proof (For Judges &amp; Engineers)
+              </span>
+              <ChevronDown className="h-4 w-4 text-slate-400 transition-transform duration-200 group-open:rotate-180" />
+            </summary>
+            <div className="mt-4 border-t border-slate-800/80 pt-4 text-xs leading-relaxed text-slate-300 space-y-3">
+              <p>
+                <strong>In-RAM Masking:</strong> Client-side TypeScript pipeline matches and replaces PII tokens
+                (names, IBANs, phone numbers, emails, currency) into deterministic placeholders.
+              </p>
+              <p>
+                <strong>Fail-Closed Privacy Gate:</strong> <code className="text-sky-300">verifyPrivacyBeforeCloud()</code> enforces
+                zero raw PII bytes and zero unredacted images before calling the Firebase AI Logic SDK.
+              </p>
+              <p>
+                <strong>Firebase AI Logic:</strong> Uses official <code className="text-violet-300">@firebase/ai</code> SDK with support
+                for Chrome Gemini Nano (on-device) and Cloud Gemini (gemini-3.5-flash-lite) with App Check attestation.
+              </p>
+              <p>
+                <strong>Zero Server Storage:</strong> Unmasked document text is never saved to cookies, localStorage, or remote databases.
+              </p>
+            </div>
+          </details>
+        </div>
+
         {/* CTA to App */}
-        <div className="mt-14 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 to-slate-950 p-6 text-center sm:p-8">
+        <div className="mt-12 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 to-slate-950 p-6 text-center sm:p-8">
           <h3 className="text-xl font-bold text-white">
             See the privacy shield in action
           </h3>
           <p className="mt-2 text-xs text-slate-300 max-w-md mx-auto">
-            Try our interactive demo with sample agreements and inspect the exact
-            network payload proof yourself.
+            Try a sample contract or paste your own document.
           </p>
           <div className="mt-5">
             <Link
               href="/app"
               className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-xs font-bold text-slate-950 shadow-md shadow-sky-500/20 hover:bg-sky-400"
             >
-              <span>Open ShieldPrompt App</span>
+              <span>Try ShieldPrompt Now</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

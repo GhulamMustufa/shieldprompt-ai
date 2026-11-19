@@ -156,6 +156,7 @@ export default function ShieldPromptApp() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [streamChars, setStreamChars] = useState(0);
   const [activeTask, setActiveTask] = useState<HybridTaskType>("deep_audit");
+  const [analysisDepth, setAnalysisDepth] = useState<"deep_audit" | "quick_summary">("deep_audit");
   const [result, setResult] = useState<HybridAnalysisResult | null>(null);
   const [viewingHistoryRecord, setViewingHistoryRecord] = useState(false);
   const [showRestoredNames, setShowRestoredNames] = useState(true);
@@ -596,10 +597,10 @@ export default function ShieldPromptApp() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                  Advanced Hybrid Processing Options
+                  Advanced AI Settings
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Controls which Firebase AI Logic backend processes your cloaked document.
+                  Choose how your document is analyzed.
                 </p>
               </div>
 
@@ -862,20 +863,19 @@ export default function ShieldPromptApp() {
                 </div>
               )}
 
-              {/* Multimodal Image Attachment Banner (if present) */}
+              {/* Image Attachment Banner (if present) */}
               {imageFile && (
-                <div className="mt-4 flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
                   <div className="flex items-center gap-2">
-                    <ImagePlus className="h-4 w-4 text-amber-400" />
+                    <ImagePlus className="h-4 w-4 text-emerald-400" />
                     <span>
-                      Attached: <strong>{imageFile.name}</strong> (Strictly
-                      On-Device Gemini Nano · Cloud upload disabled)
+                      Photo attached: <strong>{imageFile.name}</strong> (Analyzed on your device only · never uploaded)
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={clearImage}
-                    className="font-bold text-amber-300 hover:text-white"
+                    className="font-bold text-emerald-300 hover:text-white"
                   >
                     Remove &times;
                   </button>
@@ -892,8 +892,8 @@ export default function ShieldPromptApp() {
                 <div className="flex items-center gap-2 text-xs text-slate-300">
                   <Lock className="h-4 w-4 text-emerald-400" />
                   <span>
-                    <strong>{maskResult.secrets.length} sensitive details</strong>{" "}
-                    detected and shielded locally in browser memory.
+                    <strong>{maskResult.secrets.length} private details</strong>{" "}
+                    found and hidden safely on your device.
                   </span>
                 </div>
 
@@ -903,7 +903,7 @@ export default function ShieldPromptApp() {
                     onClick={() => setStage("review")}
                     className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
                   >
-                    <span>Review Privacy & Cloaked Details</span>
+                    <span>Review Private Details</span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
@@ -924,11 +924,10 @@ export default function ShieldPromptApp() {
                   id="review-heading"
                   className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
                 >
-                  Review Your Privacy Shield
+                  Review Private Details
                 </h2>
                 <p className="mt-1 text-sm text-slate-300">
-                  Everything below is shielded locally in your browser RAM before
-                  any AI model sees your document.
+                  These details are hidden safely on your device before your document is analyzed.
                 </p>
               </div>
 
@@ -950,13 +949,12 @@ export default function ShieldPromptApp() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-white">
-                    {maskResult.secrets.length} Private Details Shielded in Browser Memory
+                    {maskResult.secrets.length} Private Details Hidden on Your Device
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-emerald-200/90">
-                    Your real names, bank payout accounts, emails, phone numbers,
-                    and financial amounts are replaced with generic placeholders
+                    Names, bank accounts, emails, and phone numbers are replaced with safe labels
                     (like <code className="rounded bg-black/30 px-1 py-0.5 text-emerald-300">[PERSON_1]</code>).
-                    The real values <strong>never leave your computer</strong>.
+                    Your real details <strong>never leave your computer</strong>.
                   </p>
                 </div>
               </div>
@@ -1083,12 +1081,36 @@ export default function ShieldPromptApp() {
 
             {/* Stage 2 Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
-              <div>
+              <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-white">
-                  Ready to analyze risks safely
+                  Ready to analyze your document
                 </div>
-                <div className="text-xs text-slate-400">
-                  Using <strong>{activeRoute.firebaseMode}</strong> ({activeRoute.reason})
+                <div className="flex items-center gap-2 text-xs text-slate-400">
+                  <span>Analysis depth:</span>
+                  <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setAnalysisDepth("deep_audit")}
+                      className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                        analysisDepth === "deep_audit"
+                          ? "bg-sky-500 text-slate-950 font-semibold"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      Deep Review (Recommended)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAnalysisDepth("quick_summary")}
+                      className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                        analysisDepth === "quick_summary"
+                          ? "bg-slate-800 text-white font-semibold"
+                          : "text-slate-400 hover:text-white"
+                      }`}
+                    >
+                      Quick Summary
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -1096,20 +1118,11 @@ export default function ShieldPromptApp() {
                 <button
                   type="button"
                   disabled={isAnalyzing}
-                  onClick={() => runAnalysis("quick_summary")}
-                  className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
-                >
-                  Quick Local Summary ($0)
-                </button>
-
-                <button
-                  type="button"
-                  disabled={isAnalyzing}
-                  onClick={() => runAnalysis("deep_audit")}
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-50"
+                  onClick={() => runAnalysis(analysisDepth)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:bg-sky-400 disabled:opacity-50"
                 >
                   <Sparkles className="h-4 w-4" />
-                  <span>Run Deep Safe Audit</span>
+                  <span>Analyze Document &rarr;</span>
                 </button>
               </div>
             </div>
@@ -1170,22 +1183,27 @@ export default function ShieldPromptApp() {
                           ) : (
                             <CheckCircle2 className="h-4 w-4" />
                           )}
-                          {result.riskLevel} RISK ({result.riskScore}/100)
+                          {result.riskLevel === "HIGH"
+                            ? "High Risk"
+                            : result.riskLevel === "MEDIUM"
+                              ? "Medium Risk"
+                              : "Low Risk"}{" "}
+                          ({result.riskScore}/100)
                         </span>
 
                         {/* Inference Source Badge */}
-                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-xs text-slate-300">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">
                           {result.engineUsed === "ON_DEVICE" ? (
-                            <Cpu className="h-3.5 w-3.5 text-emerald-400" />
+                            <>
+                              <Cpu className="h-3.5 w-3.5 text-emerald-400" />
+                              <span>Analyzed On-Device</span>
+                            </>
                           ) : (
-                            <Cloud className="h-3.5 w-3.5 text-sky-400" />
+                            <>
+                              <Cloud className="h-3.5 w-3.5 text-sky-400" />
+                              <span>Analyzed with Cloud AI</span>
+                            </>
                           )}
-                          <span>{result.providerLabel}</span>
-                        </span>
-
-                        <span className="text-xs text-slate-400">
-                          {result.latencyMs}ms · Mode: {result.firebaseMode} ·
-                          Source: {result.actualInferenceSource ?? "fallback"}
                         </span>
                       </div>
 
@@ -1223,7 +1241,7 @@ export default function ShieldPromptApp() {
                   {/* Findings Grid */}
                   <div className="mt-6">
                     <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Key Risk Findings & Suggested Improvements
+                      Things to Check ({result.findings.length})
                     </h3>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1254,7 +1272,7 @@ export default function ShieldPromptApp() {
 
                           <div className="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/5 px-3 py-2 text-xs text-sky-200">
                             <span className="font-semibold text-sky-300">
-                              Smart Fix:{" "}
+                              Suggested fix:{" "}
                             </span>
                             {formatOutput(finding.suggestedFix)}
                           </div>
@@ -1268,11 +1286,10 @@ export default function ShieldPromptApp() {
                     <div className="mb-2 flex items-center justify-between">
                       <div>
                         <h4 className="text-sm font-bold text-white">
-                          Ready-to-Send Polite Reply
+                          Suggested Reply
                         </h4>
                         <p className="text-xs text-slate-400">
-                          Negotiate fair terms politely with sensitive data safely
-                          shielded.
+                          A clear, professional response draft you can copy and send.
                         </p>
                       </div>
 
@@ -1301,7 +1318,7 @@ export default function ShieldPromptApp() {
 
                     {safeReplyRestore.blockedTokens.length > 0 && (
                       <div className="mt-2 text-[11px] text-amber-300">
-                        🛡️ Outbound Privacy Guard: Bank numbers and private IDs were
+                        🛡️ Private data protection: Bank numbers and private IDs were
                         held back from this reply to prevent accidental leakage.
                       </div>
                     )}
@@ -1311,10 +1328,8 @@ export default function ShieldPromptApp() {
                   <div className="mt-5 flex items-start gap-2 rounded-xl border border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-400">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                     <span>
-                      <strong>Disclaimer:</strong> ShieldPrompt provides
-                      AI-assisted contract and document analysis for educational and
-                      informational purposes only. It is not professional legal,
-                      financial, or medical advice.
+                      <strong>Note:</strong> ShieldPrompt is an AI assistant, not a lawyer or doctor.
+                      Please check important decisions with a qualified professional.
                     </span>
                   </div>
 
@@ -1326,7 +1341,7 @@ export default function ShieldPromptApp() {
                       className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white"
                     >
                       <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Audit Another Document</span>
+                      <span>Analyze Another Document</span>
                     </button>
 
                     <div className="flex gap-2">
@@ -1372,6 +1387,28 @@ export default function ShieldPromptApp() {
 
           {developerProofOpen && (
             <div className="mt-3 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-5">
+              {/* Technical Telemetry Specs */}
+              {result && (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-xs">
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase">Latency</span>
+                    <span className="font-mono text-sky-300 font-semibold">{result.latencyMs}ms</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase">Inference Mode</span>
+                    <span className="font-mono text-slate-200">{result.firebaseMode}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase">Inference Source</span>
+                    <span className="font-mono text-emerald-400">{result.actualInferenceSource ?? "demo_fallback"}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block text-[10px] uppercase">Provider</span>
+                    <span className="font-mono text-slate-200 truncate block">{result.providerLabel}</span>
+                  </div>
+                </div>
+              )}
+
               {/* Exact Network Payload Proof */}
               <div>
                 <div className="mb-1 text-xs font-bold text-white">

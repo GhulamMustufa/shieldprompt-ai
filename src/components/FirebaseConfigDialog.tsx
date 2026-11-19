@@ -165,11 +165,11 @@ export function FirebaseConfigDialog({
 
       <form onSubmit={handleSave} className="space-y-4 px-6 py-5">
         <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-3 text-xs leading-relaxed text-sky-200">
-          Paste your Web App keys from{" "}
+          Copy your web app keys from{" "}
           <span className="font-semibold text-white">
             Firebase Console &rarr; Project Settings
           </span>
-          . Run <code className="rounded bg-slate-800 px-1 py-0.5">npx firebase-tools init ailogic</code> to enable Gemini Developer API.
+          . Enable Gemini Developer API under Firebase AI Logic.
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

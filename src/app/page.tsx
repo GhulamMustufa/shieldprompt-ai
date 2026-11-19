@@ -54,8 +54,7 @@ export default function LandingPage() {
 
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
               Understand contracts, reports, and important documents with AI —
-              while keeping your private information protected with on-device
-              masking and hybrid inference.
+              while keeping your private details safely on your device.
             </p>
 
             {/* Hero CTAs */}
@@ -79,15 +78,15 @@ export default function LandingPage() {
             <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-300 sm:gap-8">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <span>Private information hidden locally</span>
+                <span>Private details hidden on your device</span>
               </div>
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-sky-400" />
-                <span>AI-powered document insights</span>
+                <span>Clear document insights</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-violet-400" />
-                <span>Simple explanations & suggested improvements</span>
+                <span>Plain-English advice & reply drafts</span>
               </div>
             </div>
 
@@ -99,11 +98,11 @@ export default function LandingPage() {
                   <div className="h-3 w-3 rounded-full bg-amber-500/70" />
                   <div className="h-3 w-3 rounded-full bg-emerald-500/70" />
                   <span className="ml-2 font-mono text-xs text-slate-400">
-                    privacy-shield-demo.txt (Example Simulation)
+                    Sample Freelance Contract
                   </span>
                 </div>
                 <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/25">
-                  100% In-RAM Processing
+                  Private & Secure on Device
                 </span>
               </div>
 
@@ -113,9 +112,9 @@ export default function LandingPage() {
                   <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-300">
                     <span className="flex items-center gap-1.5 text-rose-300">
                       <Lock className="h-3.5 w-3.5" />
-                      1. Original Private Document
+                      Original (On Your Device)
                     </span>
-                    <span className="text-[10px] text-slate-400">Stays on device</span>
+                    <span className="text-[10px] text-slate-400">Stays private</span>
                   </div>
                   <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-slate-300">
 {`Contractor: Sarah Chen
@@ -132,7 +131,7 @@ Invoices paid within 90 days of approval.`}
                     <ArrowRight className="h-5 w-5 rotate-90 md:rotate-0" />
                   </div>
                   <span className="mt-1 text-[10px] font-bold text-sky-300">
-                    Cloaked
+                    Protected
                   </span>
                 </div>
 
@@ -141,9 +140,9 @@ Invoices paid within 90 days of approval.`}
                   <div className="mb-2 flex items-center justify-between text-xs font-semibold text-slate-300">
                     <span className="flex items-center gap-1.5 text-emerald-300">
                       <ShieldCheck className="h-3.5 w-3.5" />
-                      2. Cloaked Version (What AI Sees)
+                      What the AI Sees
                     </span>
-                    <span className="text-[10px] text-emerald-400">Zero raw PII</span>
+                    <span className="text-[10px] text-emerald-400">Safe placeholders</span>
                   </div>
                   <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-emerald-300/90">
 {`Contractor: [PERSON_1]
@@ -172,7 +171,7 @@ Invoices paid within 90 days of approval.`}
                 Three simple steps. More confidence.
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-                Get clarity on any contract or report without leaking your identity.
+                Get clarity on any contract or report without exposing your identity.
               </p>
             </div>
 
@@ -187,12 +186,12 @@ Invoices paid within 90 days of approval.`}
                     1
                   </span>
                   <h3 className="text-base font-bold text-white">
-                    Upload your document
+                    Add your document
                   </h3>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  Choose a document (.txt, .md, .pdf) or paste its text. You can
-                  also select from realistic built-in contract samples.
+                  Drop a file or paste your text. You can also pick from realistic
+                  sample contracts with one click.
                 </p>
               </div>
 
@@ -206,13 +205,12 @@ Invoices paid within 90 days of approval.`}
                     2
                   </span>
                   <h3 className="text-base font-bold text-white">
-                    Protect your information
+                    Private details are hidden
                   </h3>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  ShieldPrompt identifies private details and hides them on your
-                  device before cloud analysis. Real names and accounts never leave
-                  RAM.
+                  Names, bank accounts, and contact details are hidden on your
+                  device before any analysis happens.
                 </p>
               </div>
 
@@ -230,8 +228,8 @@ Invoices paid within 90 days of approval.`}
                   </h3>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  Get plain-language explanations, potential risks, and suggested
-                  improvements, plus a ready-to-send polite reply draft.
+                  Get plain-English explanations, things to double-check, and a
+                  ready-to-send reply draft.
                 </p>
               </div>
             </div>
@@ -246,11 +244,11 @@ Invoices paid within 90 days of approval.`}
                 Core Philosophy
               </span>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                AI should help you, not expose your private information.
+                AI should help you, not expose your private data.
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-                Traditional AI tools require you to paste raw agreements and
-                financial data directly to cloud servers. ShieldPrompt changes that.
+                Standard AI tools make you upload sensitive files directly to cloud
+                servers. ShieldPrompt changes that.
               </p>
             </div>
 
@@ -261,12 +259,11 @@ Invoices paid within 90 days of approval.`}
                   <Lock className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-white">
-                  1. Privacy-first processing
+                  1. Private by default
                 </h3>
                 <p className="text-xs leading-relaxed text-slate-300">
-                  Private details are detected and masked locally before eligible
-                  cloud text analysis. A fail-closed gate blocks any request that
-                  contains unmasked secrets.
+                  Your real names, bank accounts, and contact details stay safely on
+                  your computer. Only safe placeholders are used.
                 </p>
               </div>
 
@@ -276,12 +273,11 @@ Invoices paid within 90 days of approval.`}
                   <Cpu className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-white">
-                  2. Smarter document understanding
+                  2. Deep & smart insights
                 </h3>
                 <p className="text-xs leading-relaxed text-slate-300">
-                  Firebase AI Logic Hybrid Inference leverages Chrome Gemini Nano
-                  on-device and Cloud Gemini in the cloud to explain complex
-                  clauses and highlight potential traps.
+                  Find unfair clauses, catch hidden traps, and understand tricky
+                  wording in clear everyday language.
                 </p>
               </div>
 
@@ -291,12 +287,11 @@ Invoices paid within 90 days of approval.`}
                   <CheckCircle2 className="h-5 w-5" />
                 </div>
                 <h3 className="text-base font-bold text-white">
-                  3. Practical next steps
+                  3. Next steps included
                 </h3>
                 <p className="text-xs leading-relaxed text-slate-300">
-                  Get actionable &ldquo;Smart Fix&rdquo; suggestions and a
-                  ready-to-use polite counter-reply that helps you negotiate
-                  fairer terms with confidence.
+                  Get actionable suggestions and a polite reply draft so you can
+                  respond with confidence.
                 </p>
               </div>
             </div>
@@ -308,14 +303,14 @@ Invoices paid within 90 days of approval.`}
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
               <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
-                Versatile Protection
+                Common Uses
               </span>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 One simple tool for documents that matter.
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-                Designed for everyday professionals, freelancers, founders, and
-                individuals reviewing high-stakes documents.
+                Designed for freelancers, founders, job seekers, and families
+                reviewing important documents.
               </p>
             </div>
 
@@ -325,13 +320,12 @@ Invoices paid within 90 days of approval.`}
                 <div className="flex items-center gap-2.5">
                   <span className="text-2xl">💼</span>
                   <h3 className="text-base font-bold text-white">
-                    Freelance & Employment Contracts
+                    Freelance & Work Contracts
                   </h3>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                  Find slow payment terms (like net-90 delays), overreaching
-                  intellectual property grabs, unfair immediate termination
-                  clauses, and restrictive non-compete clauses.
+                  Spot 90-day payment delays, weekend IP ownership traps, and harsh
+                  non-compete rules before signing.
                 </p>
               </div>
 
@@ -344,9 +338,8 @@ Invoices paid within 90 days of approval.`}
                   </h3>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                  Translate complex medical terminology into plain English and
-                  organize clear questions to discuss with your healthcare
-                  provider without exposing patient IDs or names.
+                  Translate confusing medical terms into simple explanations and
+                  prepare clear questions for your doctor.
                 </p>
               </div>
 
@@ -355,13 +348,12 @@ Invoices paid within 90 days of approval.`}
                 <div className="flex items-center gap-2.5">
                   <span className="text-2xl">🤝</span>
                   <h3 className="text-base font-bold text-white">
-                    Startup & Acquisition NDAs
+                    NDAs & Business Agreements
                   </h3>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                  Review deal valuations, confidentiality scopes, unreasonable
-                  liquidated damages, and exclusivity lock-ins before signing
-                  with investors or acquirers.
+                  Check confidentiality scope, exclusivity locks, and penalties
+                  before agreeing with partners or investors.
                 </p>
               </div>
 
@@ -370,20 +362,18 @@ Invoices paid within 90 days of approval.`}
                 <div className="flex items-center gap-2.5">
                   <span className="text-2xl">✈️</span>
                   <h3 className="text-base font-bold text-white">
-                    Visa & Financial Documents
+                    Financial & Study Documents
                   </h3>
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-slate-300">
-                  Check scholarship bond repayment penalties, study-work
-                  restrictions, and bank proof balance terms while shielding
-                  passports and account numbers.
+                  Review bond penalties, work restrictions, and bank balance
+                  requirements without exposing personal IDs.
                 </p>
               </div>
             </div>
 
             <p className="mt-6 text-center text-xs text-slate-400">
-              Note: ShieldPrompt does not replace consultation with qualified legal,
-              medical, or financial professionals.
+              Note: ShieldPrompt is an AI assistant, not a lawyer or doctor. Please check important decisions with a professional.
             </p>
           </div>
         </section>
@@ -504,14 +494,13 @@ Invoices paid within 90 days of approval.`}
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                Transparent Data Security
+                Data Protection
               </span>
               <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                 See what happens to your information.
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
-                We believe in complete transparency. Here is the exact lifecycle of
-                your data when using ShieldPrompt.
+                Complete transparency. Here is how your information is protected at every step.
               </p>
             </div>
 
@@ -520,24 +509,24 @@ Invoices paid within 90 days of approval.`}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-5 md:items-center text-center">
                 <div className="rounded-xl border border-slate-800 bg-slate-950 p-4">
                   <div className="text-2xl mb-1">📄</div>
-                  <div className="text-xs font-bold text-white">Original Document</div>
-                  <div className="mt-1 text-[10px] text-slate-400">In Browser RAM</div>
+                  <div className="text-xs font-bold text-white">Your Document</div>
+                  <div className="mt-1 text-[10px] text-slate-400">Stays on your computer</div>
                 </div>
 
                 <div className="text-slate-600 font-bold">&rarr;</div>
 
                 <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
                   <div className="text-2xl mb-1">🔒</div>
-                  <div className="text-xs font-bold text-emerald-300">Local Masking</div>
-                  <div className="mt-1 text-[10px] text-emerald-400">Replaced with tokens</div>
+                  <div className="text-xs font-bold text-emerald-300">Private Details Hidden</div>
+                  <div className="mt-1 text-[10px] text-emerald-400">Replaced with safe labels</div>
                 </div>
 
                 <div className="text-slate-600 font-bold">&rarr;</div>
 
                 <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-4">
                   <div className="text-2xl mb-1">☁️</div>
-                  <div className="text-xs font-bold text-sky-300">Cloud AI Model</div>
-                  <div className="mt-1 text-[10px] text-sky-400">Receives masked text only</div>
+                  <div className="text-xs font-bold text-sky-300">Secure AI Review</div>
+                  <div className="mt-1 text-[10px] text-sky-400">Reads only safe labels</div>
                 </div>
               </div>
 
@@ -546,33 +535,25 @@ Invoices paid within 90 days of approval.`}
                 <div className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
-                    <strong>Original text is processed locally:</strong> Personal
-                    details (names, bank accounts, emails, phones) are detected in
-                    browser memory and never transmitted raw.
+                    <strong>Your details stay on your device:</strong> Names, bank accounts, emails, and phone numbers are hidden locally on your computer.
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
-                    <strong>Cloud receives only cloaked text:</strong> When cloud
-                    inference is selected, Cloud Gemini analyzes the document with
-                    generic placeholders (e.g. <code className="text-sky-300">[PERSON_1]</code>).
+                    <strong>AI reads safe labels only:</strong> Cloud AI only sees generic tags like <code className="text-sky-300">[PERSON_1]</code> and <code className="text-sky-300">[ACCOUNT_1]</code>.
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
-                    <strong>Original photos are never uploaded:</strong> Attached
-                    photos are restricted strictly to on-device Chrome Gemini Nano
-                    and are blocked from cloud endpoints.
+                    <strong>Photos are never uploaded:</strong> Any attached photos are reviewed strictly on your device and are never sent to cloud servers.
                   </span>
                 </div>
                 <div className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
-                    <strong>Fail-closed security gate:</strong> If residual
-                    unmasked secrets are detected, cloud transmission is halted
-                    before any byte leaves your machine.
+                    <strong>Automatic safety stop:</strong> If any private detail cannot be safely hidden, cloud analysis stops immediately.
                   </span>
                 </div>
               </div>
@@ -582,7 +563,7 @@ Invoices paid within 90 days of approval.`}
                   href="/privacy"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300"
                 >
-                  <span>Read our complete technical Privacy Architecture</span>
+                  <span>Learn more about our Privacy Architecture</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
