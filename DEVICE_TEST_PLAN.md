@@ -1,4 +1,4 @@
-# CloakFlow AI — Desktop Chrome Actual Device Test Plan
+# ShieldPrompt — Desktop Chrome Actual Device Test Plan
 
 **Audit Date:** November 18, 2026  
 **Target Platform:** Desktop Chrome (macOS / Windows / Linux / ChromeOS) with Firebase AI Logic Web SDK (`firebase@13.4.0`, `@firebase/ai@3.1.0`)  
@@ -60,7 +60,7 @@ Clause 2: Tenant must pay a $350 fee every time a delivery driver rings the main
 ### Scenario 1 — Gemini Nano Available (End-to-End On-Device Verification)
 - **Preconditions:** `await window.LanguageModel.availability()` returns `"available"`; `chrome://on-device-internals` shows model loaded; live Firebase configured; Online.
 - **Steps:**
-  1. Open CloakFlow AI with Chrome DevTools (**Network** + **Console** tabs open, Preserve log enabled).
+  1. Open ShieldPrompt with Chrome DevTools (**Network** + **Console** tabs open, Preserve log enabled).
   2. Paste the **novel custom lease document** above.
   3. Confirm UI capability badge reports Gemini Nano as **Available** (not hardcoded).
   4. Select **Auto Hybrid** -> click **Quick Local Summary (Free)** (`PREFER_ON_DEVICE`).
@@ -78,7 +78,7 @@ Clause 2: Tenant must pay a $350 fee every time a delivery driver rings the main
 ### Scenario 2 — Gemini Nano Unavailable (Graceful Cloud Fallback)
 - **Preconditions:** Desktop Chrome profile with `#prompt-api-for-gemini-nano` set to **Disabled** (or tested in Safari/Firefox); `window.LanguageModel` is `undefined` or `availability() === "unavailable"`; Online; live Firebase configured.
 - **Steps:**
-  1. Open CloakFlow AI and confirm UI accurately displays Gemini Nano as **Unavailable**.
+  1. Open ShieldPrompt and confirm UI accurately displays Gemini Nano as **Unavailable**.
   2. Paste the novel custom lease document.
   3. Select **Auto Hybrid** -> click **Quick Local Summary (Free)** (`PREFER_ON_DEVICE`).
 - **Expected Pass Criteria:**
@@ -94,7 +94,7 @@ Clause 2: Tenant must pay a $350 fee every time a delivery driver rings the main
 ### Scenario 3 — First Model Download (Download Lifecycle & Progress)
 - **Preconditions:** Fresh Chrome profile (or cleared Optimization Guide model directory in Chrome user data) with Prompt API flags enabled so `await window.LanguageModel.availability()` returns `"downloadable"`.
 - **Steps:**
-  1. Open CloakFlow AI.
+  1. Open ShieldPrompt.
   2. Verify UI detects `"downloadable"` state and presents a user-initiated **"Download On-Device Gemini Nano"** control (required for Chrome transient user activation).
   3. Click the button to invoke `model.initializeDeviceModel((progress) => ...)`.
   4. Observe progress updates from `0%` -> `100%` and check `chrome://on-device-internals`.

@@ -1,4 +1,4 @@
-const CACHE_NAME = "cloakflow-offline-v4";
+const CACHE_NAME = "shieldprompt-offline-v4";
 const PRECACHE_URLS = [
   "/",
   "/app/",

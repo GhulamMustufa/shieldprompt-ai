@@ -1,4 +1,4 @@
-# CloakFlow AI — Updated Desktop Chrome Device Test Results
+# ShieldPrompt — Updated Desktop Chrome Device Test Results
 
 **Execution Attempt Date:** November 18, 2026  
 **Target Build Tested:** Production static export `out/` (built cleanly via `npm run build` at commit `e1d20dc`)  

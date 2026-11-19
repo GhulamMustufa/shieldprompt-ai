@@ -20,7 +20,7 @@ export function PublicNavbar() {
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-base font-bold tracking-tight text-white">
-              CloakFlow AI
+              ShieldPrompt
             </span>
             <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300 ring-1 ring-sky-500/25">
               #BuildHybridAI
@@ -40,7 +40,7 @@ export function PublicNavbar() {
             How it works
           </Link>
           <Link
-            href="/#why-cloakflow"
+            href="/#why-shieldprompt"
             className="transition hover:text-white"
           >
             Features
@@ -106,7 +106,7 @@ export function PublicNavbar() {
               How it works
             </Link>
             <Link
-              href="/#why-cloakflow"
+              href="/#why-shieldprompt"
               onClick={() => setMobileMenuOpen(false)}
               className="transition hover:text-white"
             >

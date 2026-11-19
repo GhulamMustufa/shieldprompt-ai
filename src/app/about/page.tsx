@@ -13,9 +13,9 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = {
-  title: "About — CloakFlow AI",
+  title: "About — ShieldPrompt",
   description:
-    "Learn about the mission, creators, and technology behind CloakFlow AI — built for Google #BuildHybridAI 2026.",
+    "Learn about the mission, creators, and technology behind ShieldPrompt — built for Google #BuildHybridAI 2026.",
 };
 
 export default function AboutPage() {
@@ -30,10 +30,10 @@ export default function AboutPage() {
             <span>Product Information</span>
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-            About CloakFlow AI
+            About ShieldPrompt
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            CloakFlow AI was designed with a single conviction: artificial intelligence
+            ShieldPrompt was designed with a single conviction: artificial intelligence
             should empower people to understand complex documents without forcing them
             to surrender their private personal, financial, or medical data.
           </p>
@@ -56,7 +56,7 @@ export default function AboutPage() {
               into third-party cloud prompts.
             </p>
             <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              CloakFlow AI proves that privacy and intelligence are not mutually exclusive.
+              ShieldPrompt proves that privacy and intelligence are not mutually exclusive.
               By running deterministic multi-layer privacy masking inside your browser RAM
               and routing only anonymous placeholders through Firebase AI Logic, you get
               deep, actionable insights with verifiable zero-leak protection.
@@ -69,7 +69,7 @@ export default function AboutPage() {
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
                 <Users className="h-5 w-5" />
               </div>
-              <h2 className="text-lg font-bold text-white">Who CloakFlow Is Built For</h2>
+              <h2 className="text-lg font-bold text-white">Who ShieldPrompt Is Built For</h2>
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs text-slate-300">
               <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
@@ -101,7 +101,7 @@ export default function AboutPage() {
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
               Built for the <strong>Google #BuildHybridAI 2026</strong> competition,
-              CloakFlow AI leverages the official <strong>Firebase AI Logic SDK</strong> (<code className="text-violet-300">firebase@13.4.0</code> / <code className="text-violet-300">@firebase/ai@3.1.0</code>).
+              ShieldPrompt leverages the official <strong>Firebase AI Logic SDK</strong> (<code className="text-violet-300">firebase@13.4.0</code> / <code className="text-violet-300">@firebase/ai@3.1.0</code>).
               It demonstrates genuine hybrid AI across all four official inference modes:
             </p>
             <ul className="mt-3 space-y-1.5 text-xs text-slate-300 list-disc list-inside">
@@ -116,7 +116,7 @@ export default function AboutPage() {
         {/* CTA */}
         <div className="mt-14 rounded-2xl border border-slate-800 bg-gradient-to-r from-slate-900 to-slate-950 p-6 text-center sm:p-8">
           <h3 className="text-xl font-bold text-white">
-            Experience CloakFlow AI Today
+            Experience ShieldPrompt Today
           </h3>
           <p className="mt-2 text-xs text-slate-300 max-w-md mx-auto">
             Test our live workspace with realistic contracts or paste your own document.

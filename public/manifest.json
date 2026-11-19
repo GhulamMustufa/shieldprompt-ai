@@ -1,7 +1,7 @@
 {
   "id": "/app",
-  "name": "CloakFlow AI — Zero-Leak Hybrid Shield",
-  "short_name": "CloakFlow AI",
+  "name": "ShieldPrompt — Zero-Leak Hybrid Shield",
+  "short_name": "ShieldPrompt",
   "description": "Understand contracts, reports, and sensitive documents with AI while keeping your private details protected on-device.",
   "start_url": "/app/",
   "scope": "/",

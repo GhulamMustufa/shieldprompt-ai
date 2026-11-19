@@ -1,16 +1,16 @@
-# CloakFlow AI — Public Landing Page & SaaS Product Experience Report
+# ShieldPrompt — Public Landing Page & SaaS Product Experience Report
 
 **Date:** November 19, 2026  
-**Project:** CloakFlow AI (Google `#BuildHybridAI 2026` Submission)  
+**Project:** ShieldPrompt (Google `#BuildHybridAI 2026` Submission)  
 **Status:** **COMPLETE & PRODUCTION-VERIFIED (26/26 Tests Passing, Next.js Static Export Clean)**  
 
 ---
 
 ## 1. Executive Summary & Brand Positioning
 
-- **Canonical Product Name:** **CloakFlow AI**
+- **Canonical Product Name:** **ShieldPrompt**
 - **Core Positioning:** *"Your documents. Your privacy. Smarter AI."*
-- **Value Proposition:** CloakFlow AI empowers users (freelancers, startup founders, engineers, employees, and patients) to understand complex documents, contracts, and reports using privacy-preserving hybrid AI. Sensitive personal, financial, and medical details are masked directly in browser memory (RAM) before any cloud analysis occurs. Users receive plain-language summaries, risk detection, actionable clause improvements, and ready-to-use polite counter-proposals.
+- **Value Proposition:** ShieldPrompt empowers users (freelancers, startup founders, engineers, employees, and patients) to understand complex documents, contracts, and reports using privacy-preserving hybrid AI. Sensitive personal, financial, and medical details are masked directly in browser memory (RAM) before any cloud analysis occurs. Users receive plain-language summaries, risk detection, actionable clause improvements, and ready-to-use polite counter-proposals.
 
 The project has been transformed from a single-page technical dashboard into a dual-experience production SaaS application:
 1. **Public Marketing & Trust Experience (`/`, `/privacy`, `/how-it-works`, `/about`):** A conversion-focused, minimalist, high-trust SaaS web presence explaining how hybrid AI protects private documents.
@@ -36,8 +36,8 @@ All routes are statically exported with Next.js 15 (`output: "export"`, `trailin
 ## 3. Section-by-Section Landing Page Implementation
 
 ### Section A — Navigation (`PublicNavbar.tsx`)
-- **Logo:** Shield icon + "CloakFlow AI" with `#BuildHybridAI` badge, linking to `/`.
-- **Navigation Links:** `How it works` (`/how-it-works`), `Features` (`/#why-cloakflow`), `Use Cases` (`/#use-cases`), `Privacy` (`/privacy`), `About` (`/about`), and `FAQ` (`/#faq`).
+- **Logo:** Shield icon + "ShieldPrompt" with `#BuildHybridAI` badge, linking to `/`.
+- **Navigation Links:** `How it works` (`/how-it-works`), `Features` (`/#why-shieldprompt`), `Use Cases` (`/#use-cases`), `Privacy` (`/privacy`), `About` (`/about`), and `FAQ` (`/#faq`).
 - **Primary CTA:** "Analyze a document" &rarr; navigates directly to `/app/`.
 - **Mobile Responsive Menu:** Clean hamburger drawer with accessible keyboard toggle and full navigation links.
 - **Truthful UX:** No fake sign-in or non-existent authentication buttons.
@@ -57,10 +57,10 @@ All routes are statically exported with Next.js 15 (`output: "export"`, `trailin
 
 ### Section C — How It Works (3 Simple Steps)
 1. **Upload your document:** Drop a file or paste text directly.
-2. **Protect your information:** CloakFlow detects private details and masks them on your device before cloud transmission.
+2. **Protect your information:** ShieldPrompt detects private details and masks them on your device before cloud transmission.
 3. **Understand your document:** Receive plain-language summaries, severity-rated risks, and ready-to-send counter-proposals.
 
-### Section D — Why CloakFlow (Core Differentiators)
+### Section D — Why ShieldPrompt (Core Differentiators)
 - **Local Privacy First:** Bank accounts, salaries, and names never reach cloud servers raw.
 - **Hybrid Intelligence:** Small on-device models for fast local tasks; cloud Gemini for complex multi-page reasoning.
 - **Works Offline:** If your internet disconnects, local Chrome Gemini Nano continues working smoothly.
@@ -86,11 +86,11 @@ All routes are statically exported with Next.js 15 (`output: "export"`, `trailin
 
 ### Section H — Frequently Asked Questions (`FaqAccordion.tsx`)
 Interactive, accessible accordion answering all 8 key user questions truthfully:
-1. *What is CloakFlow AI?*
+1. *What is ShieldPrompt?*
 2. *Does my private document get sent to the cloud?*
 3. *What happens to my sensitive details like names and bank accounts?*
-4. *Can I use CloakFlow AI offline?*
-5. *Is CloakFlow AI a replacement for a lawyer or doctor?*
+4. *Can I use ShieldPrompt offline?*
+5. *Is ShieldPrompt a replacement for a lawyer or doctor?*
 6. *What types of documents can I analyze?*
 7. *How does the hybrid AI engine decide between on-device and cloud?*
 8. *Can photos or scanned documents be analyzed?*
@@ -103,14 +103,14 @@ Interactive, accessible accordion answering all 8 key user questions truthfully:
 - Brand mission and `#BuildHybridAI` hackathon attribution.
 - Product, Privacy & Trust, and Platform & Tech navigation links.
 - Mandatory Informational Legal & Medical Disclaimer:
-  > *"Disclaimer: CloakFlow AI provides AI-assisted document and contract analysis for educational and informational purposes only. It does not provide legal, financial, or medical advice and does not replace consultation with qualified professionals."*
+  > *"Disclaimer: ShieldPrompt provides AI-assisted document and contract analysis for educational and informational purposes only. It does not provide legal, financial, or medical advice and does not replace consultation with qualified professionals."*
 
 ---
 
 ## 4. Application Workspace Migration (`/app/`)
 
 The core application was migrated from `/` to `/app/` with clean SaaS ergonomics:
-- **Navigation Bar:** Displays the CloakFlow AI shield logo, "Workspace" badge, "← Home" link (`/`), "Install App" (PWA button), and pitch deck link.
+- **Navigation Bar:** Displays the ShieldPrompt shield logo, "Workspace" badge, "← Home" link (`/`), "Install App" (PWA button), and pitch deck link.
 - **Stage 1 (Upload):** Large drop zone, file input (.txt, .md, .json, .csv, .pdf), paste textarea, 1-click sample document pills (Freelance Contract, Mutual NDA, Medical Report, Employment Agreement), and on-device photo attachment.
 - **Stage 2 (Review Privacy):** Summary of detected sensitive items grouped by category (names, financial, contact, medical), interactive token inspection, optional side-by-side original vs masked preview, and transparent explanation of what stays local.
 - **Stage 3 (Results & Insights):**
@@ -127,7 +127,7 @@ The core application was migrated from `/` to `/app/` with clean SaaS ergonomics
 
 ## 5. Security & Privacy Guarantees
 
-CloakFlow AI upholds strict deterministic security invariants:
+ShieldPrompt upholds strict deterministic security invariants:
 1. **100% In-RAM Local Masking:** Raw personal data is detected and cloaked in browser memory via deterministic regex and secondary token propagation.
 2. **Fail-Closed Privacy Gate:** If a residual unmasked phone, email, IBAN, or unredacted image is detected, `verifyPrivacyBeforeCloud()` halts the request before a single byte leaves the machine.
 3. **Outbound Prompt-Injection Exfiltration Guard:** The restoration engine restores safe party names for on-screen reading, but strictly withholds high-sensitivity tokens (bank accounts, passport IDs, phone numbers) from outbound reply drafts.
@@ -175,4 +175,4 @@ curl -s -I http://localhost:3011/about/      # HTTP/1.0 200 OK
 1. **Zero Hallucinated Metrics:** No fabricated user counts ("10,000+ happy lawyers"), fake corporate logos, or unverified compliance badges.
 2. **No Dead Links:** Every button and anchor in the navigation and footer points to an active route or section.
 3. **Genuine Live AI Backend:** Firebase AI Logic client connects to live Gemini Developer API using the official SDK (`firebase@13.4.0`), with transparent `InferenceSource` telemetry reporting.
-4. **Responsible AI Disclaimers:** Every page prominently displays clear disclaimers that CloakFlow AI provides educational assistance, not formal legal, financial, or medical advice.
+4. **Responsible AI Disclaimers:** Every page prominently displays clear disclaimers that ShieldPrompt provides educational assistance, not formal legal, financial, or medical advice.

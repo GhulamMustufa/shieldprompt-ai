@@ -1,4 +1,4 @@
-# CloakFlow AI — Updated Google #BuildHybridAI 2026 Readiness Assessment
+# ShieldPrompt — Updated Google #BuildHybridAI 2026 Readiness Assessment
 
 **Date:** November 18, 2026  
 **Submission Deadline:** November 30, 2026, 2:00 PM PST (**12 days remaining**)  
@@ -11,7 +11,7 @@
 
 | Area | Pre-Sprint Status | Post-Sprint Status | Evidence |
 | :--- | :--- | :--- | :--- |
-| **Privacy Vault & Multi-Layer PII Masking** | **FAIL** (leaked `"Orbit Labs"`, bare SSN, spaced IBAN, `$500`, DOB, address, ALL CAPS/Unicode) | **FIXED** | Commit `3b7a83e`; 10/10 privacy vault tests in `cloakflow.test.ts` pass; fail-closed `verifyPrivacyBeforeCloud()` verified. |
+| **Privacy Vault & Multi-Layer PII Masking** | **FAIL** (leaked `"Orbit Labs"`, bare SSN, spaced IBAN, `$500`, DOB, address, ALL CAPS/Unicode) | **FIXED** | Commit `3b7a83e`; 10/10 privacy vault tests in `shieldprompt.test.ts` pass; fail-closed `verifyPrivacyBeforeCloud()` verified. |
 | **Placeholder Restoration & Prompt-Injection Safety** | **FAIL** (`$` corruption, chaining, input collision, cloud reply exfiltration) | **FIXED** | Commit `3b7a83e`; single-pass callback restoration, collision-checked tokens, outbound reply blocking of `ACCOUNT`/`ID_NUMBER`/`EMAIL`/`PHONE`/`MONEY`/`DOB`/`ADDRESS`/`SECRET_KEY` verified by tests. |
 | **Multimodal Unredacted Image Protection** | **FAIL** (raw photos + EXIF uploaded to Cloud Gemini; bypassed `force_on_device`) | **FIXED** | Commit `3b7a83e` & `fa01ada`; cloud image uploads hard-disabled at router, privacy gate, and SDK client (`mockGetGenerativeModel` called 0 times in `firebase-hybrid.test.ts`). |
 | **Firebase AI Logic Code Integration** | **FAIL** (offline bypass, Nano `JSON.parse` crash, no `initializeDeviceModel()`, deprecated `gemini-2.5-flash`, missing `ONLY_IN_CLOUD`, hardcoded `hasOnDeviceModel: true`) | **FIXED (CODE)** | Commit `fa01ada` & `e1d20dc`; all 4 `InferenceMode`s, `ON_DEVICE_RESPONSE_CONSTRAINT`, `initializeOnDeviceNanoModel()`, `checkOnDeviceModelAvailability()`, `gemini-3.5-flash-lite`, honest `ON_DEVICE`/`IN_CLOUD`/`DEMO_FALLBACK` distinction verified by 26/26 unit tests & clean `npm run build`. |
@@ -25,7 +25,7 @@
 
 ## 2. Why Verdict Retains `NO-GO`
 
-Per the sprint objective (*"Achieve a genuine GO decision based on verified functionality, security and hackathon compliance. If any critical blocker remains, retain NO-GO"*), CloakFlow AI **cannot** be marked `GO` yet because **four critical non-code blockers** remain open:
+Per the sprint objective (*"Achieve a genuine GO decision based on verified functionality, security and hackathon compliance. If any critical blocker remains, retain NO-GO"*), ShieldPrompt **cannot** be marked `GO` yet because **four critical non-code blockers** remain open:
 
 1. **BLOCKER 1 — No Live Provisioned Firebase AI Logic Project & Deployed Public Demo:** Judges must be able to test real Firebase AI Logic (`gemini-3.5-flash-lite` + App Check reCAPTCHA Enterprise + Remote Config) directly at a live public URL without pasting their own API keys.
 2. **BLOCKER 2 — 0/9 Actual Desktop Chrome Device Tests Executed:** Real Chrome Gemini Nano (`availability`, `initializeDeviceModel()` download, `responseConstraint` structured JSON, offline execution, and cloud fallback) must be observed and evidenced on actual hardware before claiming readiness.

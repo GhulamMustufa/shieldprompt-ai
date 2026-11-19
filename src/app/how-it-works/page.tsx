@@ -16,9 +16,9 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = {
-  title: "How It Works — CloakFlow AI",
+  title: "How It Works — ShieldPrompt",
   description:
-    "Explore the step-by-step hybrid architecture of CloakFlow AI combining Chrome Gemini Nano and Cloud Gemini via Firebase AI Logic.",
+    "Explore the step-by-step hybrid architecture of ShieldPrompt combining Chrome Gemini Nano and Cloud Gemini via Firebase AI Logic.",
 };
 
 export default function HowItWorksPage() {
@@ -33,10 +33,10 @@ export default function HowItWorksPage() {
             <span>Technical Architecture</span>
           </div>
           <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
-            How CloakFlow AI Works
+            How ShieldPrompt Works
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            CloakFlow bridges on-device privacy with cloud reasoning depth. Here
+            ShieldPrompt bridges on-device privacy with cloud reasoning depth. Here
             is the step-by-step journey of a document through our hybrid pipeline.
           </p>
         </div>
@@ -170,7 +170,7 @@ export default function HowItWorksPage() {
               href="/app"
               className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-xs font-bold text-slate-950 shadow-md shadow-sky-500/20 hover:bg-sky-400"
             >
-              <span>Launch CloakFlow Workspace</span>
+              <span>Launch ShieldPrompt Workspace</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

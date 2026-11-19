@@ -12,7 +12,7 @@ export function PublicFooter() {
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
                 <Shield className="h-4 w-4" />
               </div>
-              <span className="font-bold tracking-tight">CloakFlow AI</span>
+              <span className="font-bold tracking-tight">ShieldPrompt</span>
             </Link>
             <p className="text-xs leading-relaxed text-slate-400">
               Your documents. Your privacy. Smarter AI. Detects and shields personal
@@ -41,7 +41,7 @@ export function PublicFooter() {
                 </Link>
               </li>
               <li>
-                <Link href="/#why-cloakflow" className="transition hover:text-white">
+                <Link href="/#why-shieldprompt" className="transition hover:text-white">
                   Core Features
                 </Link>
               </li>
@@ -100,7 +100,7 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-xs">
               <li>
                 <Link href="/about" className="transition hover:text-white">
-                  About CloakFlow
+                  About ShieldPrompt
                 </Link>
               </li>
               <li>
@@ -119,13 +119,13 @@ export function PublicFooter() {
         {/* Bottom Disclaimer & Copyright */}
         <div className="mt-10 border-t border-slate-900 pt-6 text-[11px] leading-relaxed text-slate-400">
           <p>
-            <strong>Disclaimer:</strong> CloakFlow AI provides AI-assisted document
+            <strong>Disclaimer:</strong> ShieldPrompt provides AI-assisted document
             and contract analysis for educational and informational purposes only. It
             does not provide legal, financial, or medical advice and does not replace
             consultation with qualified professionals.
           </p>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <span>&copy; {new Date().getFullYear()} CloakFlow AI. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} ShieldPrompt. All rights reserved.</span>
             <span className="text-slate-400">Privacy-First Hybrid AI Architecture</span>
           </div>
         </div>

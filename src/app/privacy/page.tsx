@@ -14,9 +14,9 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import { PublicFooter } from "@/components/PublicFooter";
 
 export const metadata = {
-  title: "Privacy Architecture — CloakFlow AI",
+  title: "Privacy Architecture — ShieldPrompt",
   description:
-    "A detailed, transparent breakdown of how CloakFlow AI shields your sensitive personal, financial, and medical information.",
+    "A detailed, transparent breakdown of how ShieldPrompt shields your sensitive personal, financial, and medical information.",
 };
 
 export default function PrivacyPage() {
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
             We believe you shouldn&apos;t have to sacrifice your private information
-            to benefit from AI. Here is the technical explanation of how CloakFlow
+            to benefit from AI. Here is the technical explanation of how ShieldPrompt
             safeguards your documents.
           </p>
         </div>
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
               </h2>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              When you paste or upload a document, CloakFlow scans it entirely
+              When you paste or upload a document, ShieldPrompt scans it entirely
               inside your browser memory (RAM) using client-side TypeScript.
               Sensitive identifiers — including names, bank accounts (IBANs),
               emails, phone numbers, government IDs, and salaries — are mapped
@@ -95,7 +95,7 @@ export default function PrivacyPage() {
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
               Unlike plain text, images often contain embedded faces, stamps,
               or handwritten signatures that regex cannot redact. Because visual
-              bounding-box redaction is still in development, CloakFlow enforces
+              bounding-box redaction is still in development, ShieldPrompt enforces
               a strict rule: <strong>raw photos are NEVER uploaded to cloud AI</strong>.
               Attached JPEG and PNG files run strictly on-device via Chrome
               Gemini Nano.
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
               Malicious contracts can attempt prompt injection to trick an AI
               model into echoing secret placeholders in a generated reply.
-              CloakFlow&apos;s restoration engine safely restores benign names for
+              ShieldPrompt&apos;s restoration engine safely restores benign names for
               on-screen reading, but <strong>strictly blocks</strong> high-sensitivity
               tokens (bank accounts, passport IDs, phones, emails) from being
               restored into outbound reply drafts.
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
               </h2>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-300 sm:text-sm">
-              CloakFlow gives you complete control over which model processes your
+              ShieldPrompt gives you complete control over which model processes your
               cloaked text:
             </p>
             <ul className="mt-3 space-y-2 text-xs text-slate-300 list-disc list-inside">
@@ -168,7 +168,7 @@ export default function PrivacyPage() {
               href="/app"
               className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-xs font-bold text-slate-950 shadow-md shadow-sky-500/20 hover:bg-sky-400"
             >
-              <span>Open CloakFlow App</span>
+              <span>Open ShieldPrompt App</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>

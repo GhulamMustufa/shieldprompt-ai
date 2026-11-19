@@ -3,14 +3,14 @@ import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
-  title: "CloakFlow AI — Your documents. Your privacy. Smarter AI.",
+  title: "ShieldPrompt — Your documents. Your privacy. Smarter AI.",
   description:
     "Understand contracts, reports, and important documents with AI — while keeping your private information protected with on-device masking and hybrid inference.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "CloakFlow AI",
+    title: "ShieldPrompt",
   },
   icons: {
     icon: [

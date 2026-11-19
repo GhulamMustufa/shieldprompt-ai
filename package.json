@@ -1,7 +1,7 @@
 {
-  "name": "cloakflow-ai",
+  "name": "shieldprompt-ai",
   "version": "1.0.0",
-  "description": "CloakFlow AI — Your documents. Your privacy. Smarter AI. Powered by Firebase AI Logic",
+  "description": "ShieldPrompt — Your documents. Your privacy. Smarter AI. Powered by Firebase AI Logic",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",

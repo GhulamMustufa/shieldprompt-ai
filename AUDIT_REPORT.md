@@ -1,4 +1,4 @@
-# CloakFlow AI — Comprehensive Engineering & Hackathon Audit Report
+# ShieldPrompt — Comprehensive Engineering & Hackathon Audit Report
 
 **Audit Date:** November 18, 2026  
 **Project Directory:** `/Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai`  
@@ -12,7 +12,7 @@
 
 **NOT READY FOR GOOGLE HACKATHON JUDGING (NO-GO).**
 
-While CloakFlow AI has a clean Next.js 15 / React 19 UI, a well-structured PWA shell, and genuinely imports the official `firebase/ai` (`@firebase/ai@3.1.0`), `firebase/app-check`, and `firebase/remote-config` SDKs, **real hybrid inference is currently non-functional or bypassed across almost every critical path a Google judge will test**:
+While ShieldPrompt has a clean Next.js 15 / React 19 UI, a well-structured PWA shell, and genuinely imports the official `firebase/ai` (`@firebase/ai@3.1.0`), `firebase/app-check`, and `firebase/remote-config` SDKs, **real hybrid inference is currently non-functional or bypassed across almost every critical path a Google judge will test**:
 
 1. **Zero live Firebase configuration** exists in the workspace or public demo, causing every run to execute a hardcoded keyword-matching script (`runLocalDeterministicAudit`) with artificial `setTimeout` delays (`180ms` / `320ms`).
 2. **Offline mode hard-bypasses Firebase AI Logic** (`src/lib/firebase-ai-client.ts:216`), meaning Chrome Gemini Nano is **never invoked offline** even when Firebase is configured and Gemini Nano is downloaded.
@@ -31,7 +31,7 @@ While CloakFlow AI has a clean Next.js 15 / React 19 UI, a well-structured PWA s
 | :--- | :--- | :--- |
 | Firebase AI Logic genuinely imported & invoked | **PARTIAL / BYPASSED** | `src/lib/firebase-ai-client.ts:4-12` genuinely imports `getAI`, `getGenerativeModel`, `GoogleAIBackend`, `InferenceMode`, `InferenceSource`, `Schema`, `HybridParams` from `firebase/ai`. However, line 216 bypasses the SDK entirely whenever `!config` OR `(!options.isOnline && options.firebaseMode === "ONLY_ON_DEVICE")`. Stage 1 (`mask_pii`) never calls Firebase AI Logic at all. |
 | `InferenceMode` values correctly configured | **PARTIAL** | `mapInferenceMode()` (`firebase-ai-client.ts:90-101`) correctly maps all 4 SDK enum values (`ONLY_ON_DEVICE`, `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, `ONLY_IN_CLOUD`). However, `hybrid-router.ts` **never emits `ONLY_IN_CLOUD`** (even `"force_cloud"` maps to `"PREFER_IN_CLOUD"` at line 85), and `"force_on_device"` silently downgrades to `"PREFER_IN_CLOUD"` when an image is attached (`hybrid-router.ts:68`). |
-| Chrome Gemini Nano genuinely supported | **BROKEN IN PRACTICE** | `@firebase/ai@3.1.0` uses `window.LanguageModel` via `ChromeAdapterImpl`. CloakFlow fails to support it end-to-end because: (a) `model.initializeDeviceModel()` is never called to download Gemini Nano; (b) `hasOnDeviceModel: true` is hardcoded (`page.tsx:107,147`) instead of checking `window.LanguageModel?.availability()`; (c) `onDeviceParams` lacks `promptOptions.responseConstraint`, so Gemini Nano text output fails `JSON.parse()` at line 301; (d) offline mode short-circuits before calling the SDK. |
+| Chrome Gemini Nano genuinely supported | **BROKEN IN PRACTICE** | `@firebase/ai@3.1.0` uses `window.LanguageModel` via `ChromeAdapterImpl`. ShieldPrompt fails to support it end-to-end because: (a) `model.initializeDeviceModel()` is never called to download Gemini Nano; (b) `hasOnDeviceModel: true` is hardcoded (`page.tsx:107,147`) instead of checking `window.LanguageModel?.availability()`; (c) `onDeviceParams` lacks `promptOptions.responseConstraint`, so Gemini Nano text output fails `JSON.parse()` at line 301; (d) offline mode short-circuits before calling the SDK. |
 | Cloud Gemini works using real Firebase credentials | **UNVERIFIED / AT RISK** | No `.env.local`, `.firebaserc`, or deployed live Firebase project exists in this repo. Even when credentials are supplied via `FirebaseConfigDialog`, new projects targeting hardcoded `gemini-2.5-flash` face Nov 2, 2026 deprecation errors, and updating keys in the dialog reuses the stale `getApp()` singleton (`firebase-ai-client.ts:235`). |
 | `inferenceSource` correctly captured | **PARTIAL** | On live SDK success, `finalResponse.inferenceSource` (`firebase-ai-client.ts:306`) is legitimately populated by `@firebase/ai@3.1.0` (`processStream` -> `createEnhancedContentResponse`). However, if `inferenceSource` is `undefined`, it silently defaults to `"IN_CLOUD"`, and the deterministic fallback falsely reports `engineUsed: "IN_CLOUD"` for `PREFER_IN_CLOUD` (`local-hybrid-fallback.ts:173`) despite zero cloud traffic. |
 | Local/cloud fallback works | **BROKEN FOR ON-DEVICE FALLBACK** | In `@firebase/ai@3.1.0` (`callCloudOrDevice`), `PREFER_ON_DEVICE` falls back to cloud when Nano is unavailable, and `PREFER_IN_CLOUD` falls back to Nano on `FETCH_ERROR` / `ERROR` / `API_NOT_ENABLED`. However, if `PREFER_IN_CLOUD` falls back to Nano, Nano output crashes `JSON.parse()` at line 301. And when the user is offline, `hybrid-router.ts:54` switches to `ONLY_ON_DEVICE`, which `firebase-ai-client.ts:216` intercepts and routes to deterministic JS instead of Nano! |
@@ -41,7 +41,7 @@ While CloakFlow AI has a clean Next.js 15 / React 19 UI, a well-structured PWA s
 
 ### 1.2 Real Firebase AI Logic Inference vs. Deterministic Demo Fallback
 
-Judges must be able to immediately distinguish genuine LLM inference from scripted demo output. Currently, CloakFlow blurs this boundary severely:
+Judges must be able to immediately distinguish genuine LLM inference from scripted demo output. Currently, ShieldPrompt blurs this boundary severely:
 
 | Execution Path | Trigger Condition | Actual Code Executed | Real AI Inference? | What UI Claims |
 | :--- | :--- | :--- | :--- | :--- |
@@ -85,7 +85,7 @@ Findings are ranked from **highest competition disqualification / judging penalt
   // src/lib/firebase-ai-client.ts:257-272 (no promptOptions.responseConstraint!)
   onDeviceParams: {
     createOptions: {
-      initialPrompts: [{ role: "system", content: [{ type: "text", value: "You are CloakFlow AI..." }] }],
+      initialPrompts: [{ role: "system", content: [{ type: "text", value: "You are ShieldPrompt..." }] }],
     },
   }
   // Line 301: unprotected JSON.parse()
@@ -140,7 +140,7 @@ Findings are ranked from **highest competition disqualification / judging penalt
 ### Finding #6 — `model.initializeDeviceModel()` Is Never Called (First Gemini Nano Download Never Triggers)
 - **Severity:** HIGH (Competition Risk #6)
 - **Affected file:** [src/lib/firebase-ai-client.ts](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/src/lib/firebase-ai-client.ts#L275-L289), [src/app/page.tsx](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/src/app/page.tsx)
-- **Exact problem:** In `@firebase/ai@3.1.0` (`index.esm.js:1000-1003, 3313-3330`), when Chrome reports `availability === "downloadable"`, `PREFER_ON_DEVICE` immediately falls back to cloud **without starting the download**, and `ONLY_ON_DEVICE` expects `model.initializeDeviceModel(onDownloadProgress)` to have been called inside a user gesture. Because CloakFlow never calls `initializeDeviceModel()`, judges on a fresh Chrome profile will never download Gemini Nano through the app and will see zero download progress feedback.
+- **Exact problem:** In `@firebase/ai@3.1.0` (`index.esm.js:1000-1003, 3313-3330`), when Chrome reports `availability === "downloadable"`, `PREFER_ON_DEVICE` immediately falls back to cloud **without starting the download**, and `ONLY_ON_DEVICE` expects `model.initializeDeviceModel(onDownloadProgress)` to have been called inside a user gesture. Because ShieldPrompt never calls `initializeDeviceModel()`, judges on a fresh Chrome profile will never download Gemini Nano through the app and will see zero download progress feedback.
 - **Evidence:** Zero occurrences of `initializeDeviceModel` across the entire `src/` directory. Confirmed required in `node_modules/@firebase/ai/dist/esm/index.esm.js:3290-3330`.
 - **Recommended correction:** Expose an explicit user-triggered **"Download / Initialize On-Device Gemini Nano"** button (and trigger `model.initializeDeviceModel((progress) => ...)` on click inside a user gesture) showing live `0%–100%` progress when `LanguageModel.availability()` returns `"downloadable"` or `"downloading"`.
 - **How to verify the fix:** On a Chrome profile with flags enabled and model not yet downloaded (`availability === "downloadable"`), click the initialize button, verify progress updates from `0` to `1`, and confirm subsequent `PREFER_ON_DEVICE` calls execute with `inferenceSource === "on_device"`.
@@ -150,7 +150,7 @@ Findings are ranked from **highest competition disqualification / judging penalt
 ### Finding #7 — Major PII Masking Gaps Allow Raw PII to Leak to Cloud (Including in Built-In Sample #3)
 - **Severity:** HIGH (Competition Risk #7)
 - **Affected file:** [src/lib/privacy-vault.ts](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/src/lib/privacy-vault.ts#L31-L73)
-- **Exact problem:** The 7 hardcoded regex rules miss common real-world PII: unlabeled person names, ALL CAPS names, hyphenated/Unicode names, company names without exact 5 labels (even **`"Orbit Labs"` in CloakFlow's own `startup-nda` sample leaks unmasked!**), currency amounts without commas or non-USD symbols (`$500`, `$5000`, `€12,500`, `MYR 15,000`), bare SSNs (`123-45-6789`), spaced IBANs (`DE89 3704 ...`), 8–9 digit bank/routing numbers, street addresses, dates of birth, and personal URLs. (See full breakdown in [SECURITY_FINDINGS.md](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/SECURITY_FINDINGS.md).)
+- **Exact problem:** The 7 hardcoded regex rules miss common real-world PII: unlabeled person names, ALL CAPS names, hyphenated/Unicode names, company names without exact 5 labels (even **`"Orbit Labs"` in ShieldPrompt's own `startup-nda` sample leaks unmasked!**), currency amounts without commas or non-USD symbols (`$500`, `$5000`, `€12,500`, `MYR 15,000`), bare SSNs (`123-45-6789`), spaced IBANs (`DE89 3704 ...`), 8–9 digit bank/routing numbers, street addresses, dates of birth, and personal URLs. (See full breakdown in [SECURITY_FINDINGS.md](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/SECURITY_FINDINGS.md).)
 - **Evidence:** In `src/lib/sample-documents.ts:63`, `"Orbit Labs"` is not matched by `PATTERN_RULES` (`privacy-vault.ts:70`) and appears verbatim in `maskResult.maskedText`. In `privacy-vault.ts:57`, `(?:\,\d{3})+` mandates a comma, so `$500` and `$12500` pass through unmasked.
 - **Recommended correction:** Expand deterministic regexes (bare SSN, spaced IBAN, non-comma/multi-currency amounts, DOB, street addresses, national IDs, API keys), add optional **real on-device Gemini Nano (`ONLY_ON_DEVICE`) NER pass** for unstructured person/company/address detection when Nano is available, and let users click/highlight any custom term to add it to the local vault before clicking Cloud Audit.
 - **How to verify the fix:** Add Vitest regression tests covering `"Orbit Labs"`, bare SSN `123-45-6789`, `$500`, `$12500`, `€9,000`, spaced IBAN `DE89 3704 0044 0532 0130 00`, `DOB: 1990-05-14`, `123 Main St, San Francisco, CA 94105`, and `SARAH CHEN`; assert none appear in `maskedText`.
@@ -242,7 +242,7 @@ Findings are ranked from **highest competition disqualification / judging penalt
 ## 3. Existing Automated Test Suite Assessment
 
 Ran `npm run test` (read-only verification):
-- **Result:** `12 passed (12)` in `168ms` (`src/lib/__tests__/cloakflow.test.ts`).
+- **Result:** `12 passed (12)` in `168ms` (`src/lib/__tests__/shieldprompt.test.ts`).
 - **Critical Coverage Blind Spot:** `src/lib/firebase-ai-client.ts` has **0% automated test coverage**. None of the tests exercise `executeHybridAnalysis()`, `mapInferenceMode()`, `resolveCloudModelName()`, `ensureAppCheck()`, `fileToBase64Part()`, JSON parsing of on-device responses, or adversarial PII/restoration edge cases.
 - **Documentation Mismatch:** `README.md:32` states `(10 tests)` while the suite actually contains `12 tests`.
 

@@ -1,4 +1,4 @@
-# CloakFlow AI — P0 Remediation Sprint Report
+# ShieldPrompt — P0 Remediation Sprint Report
 
 **Date:** November 18, 2026  
 **Project:** `/Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai`  
@@ -26,7 +26,7 @@ However, because **live Firebase project provisioning, real Desktop Chrome devic
 ### 1. Offline Mode Bypassed Firebase AI Logic (`Finding #1`)
 - **Original finding ID:** `AUDIT_REPORT.md #1`
 - **Files modified:** [src/lib/firebase-ai-client.ts](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/src/lib/firebase-ai-client.ts)
-- **Exact correction:** Removed the `(!options.isOnline && options.firebaseMode === "ONLY_ON_DEVICE")` short-circuit and fake `setTimeout` simulation. `executeHybridAnalysis()` now invokes official `getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE })` directly when offline, skips Remote Config network fetches offline, and can run Chrome Gemini Nano via a dedicated local-only `FirebaseApp` (`cloakflow-local-on-device`) even before cloud credentials are configured.
+- **Exact correction:** Removed the `(!options.isOnline && options.firebaseMode === "ONLY_ON_DEVICE")` short-circuit and fake `setTimeout` simulation. `executeHybridAnalysis()` now invokes official `getGenerativeModel(ai, { mode: InferenceMode.ONLY_ON_DEVICE })` directly when offline, skips Remote Config network fetches offline, and can run Chrome Gemini Nano via a dedicated local-only `FirebaseApp` (`shieldprompt-local-on-device`) even before cloud credentials are configured.
 - **Tests executed:** `firebase-hybrid.test.ts` — `"does NOT short-circuit offline ONLY_ON_DEVICE — invokes real firebase/ai with responseConstraint and captures ON_DEVICE source"`.
 - **Evidence:** `npm run test` verified `mockGetGenerativeModel` called once with `mode: "only_on_device"`, `mockFetchAndActivate` called 0 times, `res.isLiveFirebase === true`, `res.engineUsed === "ON_DEVICE"`, `res.actualInferenceSource === "on_device"`.
 - **Remaining limitations:** Verified with mocked `firebase/ai` SDK; live offline execution on Desktop Chrome with Gemini Nano is `BLOCKED` pending manual Chrome run (see [UPDATED_DEVICE_TEST_RESULTS.md](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/UPDATED_DEVICE_TEST_RESULTS.md)).
@@ -53,7 +53,7 @@ However, because **live Firebase project provisioning, real Desktop Chrome devic
   2. `decideHybridRoute()` locks `hasImageAttachment: true` strictly to `ONLY_ON_DEVICE` across all 4 user preferences (`auto`, `force_on_device`, `force_cloud`, `only_in_cloud`).
   3. `verifyPrivacyBeforeCloud()` and `executeHybridAnalysis()` enforce a fail-closed hard block rejecting any `imageFile` on `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, or `ONLY_IN_CLOUD` before `fileToBase64Part()` or `getGenerativeModel()` can run.
   4. Restricted client file input to `image/jpeg,image/png` (Chrome Gemini Nano supported MIME types) and ≤10 MB, revoked object URLs on replacement/unmount, and updated UI & Payload Proof to display accurate `unredactedImagesSent: 0` / `cloudImageUploadBlocked` status.
-- **Tests executed:** `cloakflow.test.ts` (`"NEVER routes attached unredacted images to cloud"`), `firebase-hybrid.test.ts` (`"FAILS CLOSED and blocks Firebase cloud invocation when an unredacted image is passed to a cloud-capable mode"`).
+- **Tests executed:** `shieldprompt.test.ts` (`"NEVER routes attached unredacted images to cloud"`), `firebase-hybrid.test.ts` (`"FAILS CLOSED and blocks Firebase cloud invocation when an unredacted image is passed to a cloud-capable mode"`).
 - **Evidence:** `mockGetGenerativeModel` called **0 times** across `PREFER_ON_DEVICE`, `PREFER_IN_CLOUD`, and `ONLY_IN_CLOUD` when `File("passport.jpg")` is attached; `privacyBlocked === true`, `diagnosticError === "PRIVACY_GATE_BLOCKED"`.
 - **Remaining limitations:** Visual canvas redaction for future cloud multimodal vision is intentionally deferred; images currently work strictly on-device only.
 - **Status:** `FIXED`
@@ -97,7 +97,7 @@ However, because **live Firebase project provisioning, real Desktop Chrome devic
 - **Original finding ID:** `AUDIT_REPORT.md #7`, `SECURITY_FINDINGS.md SEC-02` (`TM-02`)
 - **Files modified:** [src/lib/privacy-vault.ts](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/src/lib/privacy-vault.ts), [src/app/page.tsx](file:///Users/mac/Desktop/hackathones/active/2026-11-build-hybrid-ai/src/app/page.tsx)
 - **Exact correction:** Implemented 3-layer local PII detection (Layer 0 user-approved custom terms; Layer 1 expanded regexes covering API keys, emails, bare SSN, NRIC, labeled Passport/MRN/Tax ID preserving labels, DOB, compact & spaced IBAN, Visa/MC/Amex cards, crypto wallets, E.164/unspaced phones, non-comma & multi-currency amounts, street addresses, labeled & standalone corporate entities including `"Orbit Labs"`, ALL CAPS/Unicode/hyphenated/titled person names; Layer 2 case-insensitive word-boundary secondary propagation; Layer 3 uncertain candidate detection for URLs, `@handles`, 7–9 digit IDs, and unlabeled capitalized names with 1-click user review in UI) plus fail-closed `verifyPrivacyBeforeCloud()`.
-- **Tests executed:** `cloakflow.test.ts` (10 privacy vault tests) and `firebase-hybrid.test.ts` (`"FAILS CLOSED and blocks cloud invocation if unmasked PII remains in maskedText"`).
+- **Tests executed:** `shieldprompt.test.ts` (10 privacy vault tests) and `firebase-hybrid.test.ts` (`"FAILS CLOSED and blocks cloud invocation if unmasked PII remains in maskedText"`).
 - **Evidence:** All 10 privacy tests passed, including `"Orbit Labs"` in Sample #3, bare SSN, spaced IBAN, Amex, `$500`/`$4500`/`€12,500`/`MYR 25,000`, `SARAH CHEN`, `Dr. José García`, API key, DOB, street address, uncertain detections, and fail-closed cloud gate.
 - **Remaining limitations:** Regex + heuristic detection cannot guarantee 100% recall on arbitrary unstructured single-word names or free-prose confidential facts without user review or on-device NER.
 - **Status:** `FIXED`
@@ -111,7 +111,7 @@ However, because **live Firebase project provisioning, real Desktop Chrome devic
   1. Generated collision-checked tokens (`[CATEGORY_N_Ck]`) guaranteed absent from the original document and vault.
   2. Replaced multi-pass `.replace(regex, original)` with single-pass callback replacement (`text.replace(pattern, (m) => vault[m] ?? m)`), eliminating JS `$`-pattern corruption and multi-pass vault chaining.
   3. Added `restoreSensitiveDataSafe()` with `context: "outbound_reply"` wired into `safeReplyDraft` and `handleCopyReply()`, blocking auto-restoration of `ACCOUNT`, `ID_NUMBER`, `DOB`, `ADDRESS`, `PHONE`, `EMAIL`, `MONEY`, and `SECRET_KEY`, ignoring unknown placeholders, and rendering an amber Security Shield warning when restricted placeholders are blocked.
-- **Tests executed:** `cloakflow.test.ts` — collision test, `$&`/`$$`/chaining immunity test, and indirect prompt-injection outbound reply test.
+- **Tests executed:** `shieldprompt.test.ts` — collision test, `$&`/`$$`/chaining immunity test, and indirect prompt-injection outbound reply test.
 - **Evidence:** All 3 adversarial restoration tests pass (`26/26` green).
 - **Remaining limitations:** None for text restoration invariants.
 - **Status:** `FIXED`
@@ -139,7 +139,7 @@ However, because **live Firebase project provisioning, real Desktop Chrome devic
   4. Added `"only_in_cloud"` routing preference so all 4 `InferenceMode` values are selectable; wired `onStreamChunk` to live streamed char count; skipped Remote Config fetch offline/`ONLY_ON_DEVICE`.
   5. Added `viewingHistoryRecord` guard so clicking Offline History never applies the current editor's vault to an older record; capped text at 50,000 chars and images at 10 MB.
   6. Removed external `gstatic.com` dev script from `public/slides.html` and inlined offline-safe CSS.
-- **Tests executed:** `cloakflow.test.ts` + `firebase-hybrid.test.ts` (all 4 modes, error surface, honest `DEMO_FALLBACK`, session telemetry separation) + `npm run build` + `grep` confirming zero `gstatic.com` script references in `public/slides.html`.
+- **Tests executed:** `shieldprompt.test.ts` + `firebase-hybrid.test.ts` (all 4 modes, error surface, honest `DEMO_FALLBACK`, session telemetry separation) + `npm run build` + `grep` confirming zero `gstatic.com` script references in `public/slides.html`.
 - **Evidence:** All 26 tests passed; static scan clean; production export built cleanly.
 - **Remaining limitations:** Client-side per-minute rate throttling is minimal (server-side App Check + Firebase quota enforcement remains the primary defense once deployed).
 - **Status:** `FIXED`

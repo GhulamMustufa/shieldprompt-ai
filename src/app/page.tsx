@@ -21,7 +21,7 @@ import { PublicFooter } from "@/components/PublicFooter";
 import { FaqAccordion } from "@/components/FaqAccordion";
 
 export const metadata = {
-  title: "CloakFlow AI — Your documents. Your privacy. Smarter AI.",
+  title: "ShieldPrompt — Your documents. Your privacy. Smarter AI.",
   description:
     "Understand contracts, reports, and important documents with AI — while keeping your private information protected with local masking and hybrid inference.",
 };
@@ -210,7 +210,7 @@ Invoices paid within 90 days of approval.`}
                   </h3>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-slate-300">
-                  CloakFlow identifies private details and hides them on your
+                  ShieldPrompt identifies private details and hides them on your
                   device before cloud analysis. Real names and accounts never leave
                   RAM.
                 </p>
@@ -238,8 +238,8 @@ Invoices paid within 90 days of approval.`}
           </div>
         </section>
 
-        {/* SECTION D: WHY CLOAKFLOW */}
-        <section id="why-cloakflow" className="py-20">
+        {/* SECTION D: WHY SHIELDPROMPT */}
+        <section id="why-shieldprompt" className="py-20">
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
             <div className="text-center">
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
@@ -250,7 +250,7 @@ Invoices paid within 90 days of approval.`}
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
                 Traditional AI tools require you to paste raw agreements and
-                financial data directly to cloud servers. CloakFlow changes that.
+                financial data directly to cloud servers. ShieldPrompt changes that.
               </p>
             </div>
 
@@ -382,7 +382,7 @@ Invoices paid within 90 days of approval.`}
             </div>
 
             <p className="mt-6 text-center text-xs text-slate-400">
-              Note: CloakFlow AI does not replace consultation with qualified legal,
+              Note: ShieldPrompt does not replace consultation with qualified legal,
               medical, or financial professionals.
             </p>
           </div>
@@ -410,7 +410,7 @@ Invoices paid within 90 days of approval.`}
                   <div className="h-2.5 w-2.5 rounded-full bg-slate-600" />
                   <div className="h-2.5 w-2.5 rounded-full bg-slate-600" />
                   <span className="ml-2 font-mono text-xs text-slate-400">
-                    https://cloakflow-ai.web.app/app
+                    https://shieldprompt-ai.web.app/app
                   </span>
                 </div>
                 <Link
@@ -487,7 +487,7 @@ Invoices paid within 90 days of approval.`}
                     href="/app"
                     className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-400 shadow-md shadow-sky-500/20"
                   >
-                    <span>Try CloakFlow with your document</span>
+                    <span>Try ShieldPrompt with your document</span>
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                 </div>
@@ -511,7 +511,7 @@ Invoices paid within 90 days of approval.`}
               </h2>
               <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">
                 We believe in complete transparency. Here is the exact lifecycle of
-                your data when using CloakFlow AI.
+                your data when using ShieldPrompt.
               </p>
             </div>
 
@@ -601,7 +601,7 @@ Invoices paid within 90 days of approval.`}
                 Frequently Asked Questions
               </h2>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
-                Clear, honest answers about how CloakFlow works and how your
+                Clear, honest answers about how ShieldPrompt works and how your
                 privacy is handled.
               </p>
             </div>
@@ -619,7 +619,7 @@ Invoices paid within 90 days of approval.`}
               Make better decisions about your documents.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
-              Start with a document. Let CloakFlow help you understand what
+              Start with a document. Let ShieldPrompt help you understand what
               matters while keeping your private information protected.
             </p>
             <div className="mt-8">

@@ -112,7 +112,7 @@ function groupSecretsByCategory(secrets: MaskedSecret[]) {
   return result;
 }
 
-export default function CloakFlowApp() {
+export default function ShieldPromptApp() {
   // Wizard Navigation Stage
   const [stage, setStage] = useState<WizardStage>("upload");
 
@@ -441,7 +441,7 @@ export default function CloakFlowApp() {
             <Link
               href="/"
               className="group flex items-center gap-2 rounded-xl p-1 text-slate-400 transition hover:text-white"
-              title="Return to CloakFlow AI Home"
+              title="Return to ShieldPrompt Home"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30 transition group-hover:bg-sky-500/25">
                 <Shield className="h-5 w-5" aria-hidden="true" />
@@ -449,7 +449,7 @@ export default function CloakFlowApp() {
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="text-base font-bold tracking-tight text-white">
-                    CloakFlow AI
+                    ShieldPrompt
                   </span>
                   <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
                     Workspace
@@ -731,7 +731,7 @@ export default function CloakFlowApp() {
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
                 Upload or paste any agreement, medical record, or invoice.
-                CloakFlow AI hides your sensitive personal details directly in
+                ShieldPrompt hides your sensitive personal details directly in
                 your browser memory first — cloud AI never sees your real identity.
               </p>
             </div>
@@ -1311,7 +1311,7 @@ export default function CloakFlowApp() {
                   <div className="mt-5 flex items-start gap-2 rounded-xl border border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-400">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                     <span>
-                      <strong>Disclaimer:</strong> CloakFlow AI provides
+                      <strong>Disclaimer:</strong> ShieldPrompt provides
                       AI-assisted contract and document analysis for educational and
                       informational purposes only. It is not professional legal,
                       financial, or medical advice.

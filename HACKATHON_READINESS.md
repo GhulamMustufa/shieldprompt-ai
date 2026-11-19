@@ -1,4 +1,4 @@
-# CloakFlow AI — Google #BuildHybridAI 2026 Hackathon Readiness Assessment
+# ShieldPrompt — Google #BuildHybridAI 2026 Hackathon Readiness Assessment
 
 **Audit Date:** November 18, 2026  
 **Submission Deadline:** November 30, 2026, 2:00 PM PST (**12 days remaining**)  
@@ -36,7 +36,7 @@ Google `#BuildHybridAI 2026` evaluates submissions across four pillars:
 
 ## 3. Prioritized Remediation Roadmap (Ranked by Competition Risk)
 
-With **12 days** until the November 30, 2026 deadline, CloakFlow AI can be transformed from **NO-GO** into a **strong prize contender** by executing these steps in strict priority order:
+With **12 days** until the November 30, 2026 deadline, ShieldPrompt can be transformed from **NO-GO** into a **strong prize contender** by executing these steps in strict priority order:
 
 ### P0 — Mandatory Launch Blockers (Do First — Prevents Disqualification)
 1. **Provision Live Firebase Project & Hosting** (`AUDIT_REPORT.md` #4, #5, #10):

@@ -1,4 +1,4 @@
-# CloakFlow AI — Firebase AI Logic Hybrid Inference Verification
+# ShieldPrompt — Firebase AI Logic Hybrid Inference Verification
 
 **Date:** November 18, 2026  
 **Installed SDK Verified Directly:** `firebase@13.4.0` / `@firebase/ai@3.1.0` (`node_modules/@firebase/ai/dist/ai-public.d.ts` & `dist/esm/index.esm.js`)  
@@ -16,7 +16,7 @@
 
 Every Firebase AI Logic call in `src/lib/firebase-ai-client.ts` was verified against the installed SDK source before modifying code:
 
-| SDK Feature | Installed `@firebase/ai@3.1.0` Proof | CloakFlow Implementation | Status |
+| SDK Feature | Installed `@firebase/ai@3.1.0` Proof | ShieldPrompt Implementation | Status |
 | :--- | :--- | :--- | :--- |
 | `InferenceMode` enum (all 4 modes) | `ai-public.d.ts:1649-1654`: `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `ONLY_IN_CLOUD`, `PREFER_IN_CLOUD` | `mapInferenceMode()` + UI selector (`Auto Hybrid`, `Only On-Device`, `Prefer Cloud`, `Only Cloud`) exercise all 4 modes. | **FIXED** (unit-tested) |
 | `InferenceSource` capture | `index.esm.js:2379` (`processStream` -> `createEnhancedContentResponse(resp, inferenceSource)`) | `finalResponse.inferenceSource` strictly validated against `InferenceSource.ON_DEVICE` / `InferenceSource.IN_CLOUD`; missing source throws `MISSING_INFERENCE_SOURCE` instead of guessing. | **FIXED** (unit-tested) |
