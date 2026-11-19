@@ -3,14 +3,14 @@ import "./globals.css";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
-  title: "ShieldPrompt — Zero-Leak Hybrid AI Shield",
+  title: "CloakFlow AI — Your documents. Your privacy. Smarter AI.",
   description:
-    "Hide private info on your device first, then analyze safely with Firebase AI Logic Hybrid Inference (Gemini Nano + Cloud Gemini).",
+    "Understand contracts, reports, and important documents with AI — while keeping your private information protected with on-device masking and hybrid inference.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "ShieldPrompt",
+    title: "CloakFlow AI",
   },
   icons: {
     icon: [

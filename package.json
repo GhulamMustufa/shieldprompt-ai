@@ -1,7 +1,7 @@
 {
-  "name": "shieldprompt-hybrid",
+  "name": "cloakflow-ai",
   "version": "1.0.0",
-  "description": "ShieldPrompt — Zero-Leak Hybrid Document & Contract Shield powered by Firebase AI Logic",
+  "description": "CloakFlow AI — Your documents. Your privacy. Smarter AI. Powered by Firebase AI Logic",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
