@@ -422,7 +422,11 @@ export default function ShieldPromptApp() {
 
   const handleCopyReply = async () => {
     if (!result) return;
-    await navigator.clipboard.writeText(safeReplyRestore.text);
+    try {
+      await navigator.clipboard.writeText(safeReplyRestore.text);
+    } catch {
+      // fallback for environments without clipboard permissions
+    }
     setCopiedReply(true);
     setTimeout(() => setCopiedReply(false), 2000);
   };
@@ -900,8 +904,9 @@ export default function ShieldPromptApp() {
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
+                    disabled={!rawText.trim() && !imageFile}
                     onClick={() => setStage("review")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
+                    className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span>Review Private Details</span>
                     <ArrowRight className="h-4 w-4" />
