@@ -441,35 +441,34 @@ export default function ShieldPromptApp() {
     <div className="min-h-dvh bg-[#090d16] text-slate-100 selection:bg-sky-500/30 selection:text-sky-100">
       {/* 1. CLEAN SAAS HEADER WITH BACK-TO-HOME LINK */}
       <header className="safe-top-header sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex shrink-0 items-center gap-2">
             <Link
               href="/"
-              className="group flex items-center gap-2 rounded-xl p-1 text-slate-400 transition hover:text-white"
+              className="group flex shrink-0 items-center gap-2 rounded-xl p-0.5 text-slate-400 transition hover:text-white whitespace-nowrap"
               title="Return to ShieldPrompt Home"
             >
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30 transition group-hover:bg-sky-500/25">
-                <Shield className="h-5 w-5" aria-hidden="true" />
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30 transition group-hover:bg-sky-500/25 sm:h-9 sm:w-9">
+                <Shield className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </div>
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span className="text-base font-bold tracking-tight text-white">
-                    ShieldPrompt
-                  </span>
-                  <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
-                    Workspace
-                  </span>
-                </div>
+              <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+                <span className="text-sm font-bold tracking-tight text-white sm:text-base whitespace-nowrap">
+                  ShieldPrompt
+                </span>
+                <span className="hidden sm:inline-flex rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
+                  Workspace
+                </span>
               </div>
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              title="Return to Home"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 p-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
             >
-              <Home className="h-3.5 w-3.5" />
+              <Home className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">Home</span>
             </Link>
 
@@ -480,9 +479,10 @@ export default function ShieldPromptApp() {
               href="/slides.html"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
+              title="Open Interactive Pitch Deck"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 p-2 sm:px-3 sm:py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
             >
-              <Presentation className="h-3.5 w-3.5 text-sky-400" />
+              <Presentation className="h-3.5 w-3.5 shrink-0 text-sky-400" />
               <span className="hidden sm:inline">Pitch Deck</span>
             </a>
 
@@ -490,14 +490,14 @@ export default function ShieldPromptApp() {
             <button
               type="button"
               onClick={() => setAdvancedOpen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ring-1 ${
+              className={`inline-flex shrink-0 items-center gap-1.5 rounded-full p-2 sm:px-3 sm:py-1.5 text-xs font-medium transition ring-1 ${
                 advancedOpen
                   ? "bg-sky-500/20 text-sky-200 ring-sky-500/40"
                   : "bg-slate-900 text-slate-300 ring-slate-800 hover:bg-slate-800 hover:text-white"
               }`}
               title="Toggle Advanced Processing & Technical Controls"
             >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">Settings</span>
             </button>
           </div>
@@ -509,20 +509,20 @@ export default function ShieldPromptApp() {
         aria-label="Process stages"
         className="border-b border-slate-800/60 bg-slate-950/40"
       >
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-3 py-2 sm:px-6 sm:py-2.5">
           <div className="flex w-full items-center justify-between sm:justify-start sm:gap-8">
             {/* Step 1 */}
             <button
               type="button"
               onClick={() => setStage("upload")}
-              className={`flex items-center gap-2 text-xs font-medium transition ${
+              className={`flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs font-medium transition ${
                 stage === "upload"
                   ? "text-sky-400 font-semibold"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                   stage === "upload"
                     ? "bg-sky-500 text-slate-950"
                     : "bg-slate-800 text-slate-300"
@@ -530,23 +530,24 @@ export default function ShieldPromptApp() {
               >
                 1
               </span>
-              <span>Upload Document</span>
+              <span className="hidden sm:inline">Upload Document</span>
+              <span className="sm:hidden">Upload</span>
             </button>
 
-            <span className="text-slate-600">&rarr;</span>
+            <span className="text-slate-600 shrink-0 text-xs sm:text-sm">&rarr;</span>
 
             {/* Step 2 */}
             <button
               type="button"
               onClick={() => setStage("review")}
-              className={`flex items-center gap-2 text-xs font-medium transition ${
+              className={`flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs font-medium transition ${
                 stage === "review"
                   ? "text-emerald-400 font-semibold"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                   stage === "review"
                     ? "bg-emerald-500 text-slate-950"
                     : "bg-slate-800 text-slate-300"
@@ -554,12 +555,15 @@ export default function ShieldPromptApp() {
               >
                 2
               </span>
-              <span>
+              <span className="hidden sm:inline">
                 Review Privacy ({maskResult.secrets.length} Shielded)
+              </span>
+              <span className="sm:hidden">
+                Privacy ({maskResult.secrets.length})
               </span>
             </button>
 
-            <span className="text-slate-600">&rarr;</span>
+            <span className="text-slate-600 shrink-0 text-xs sm:text-sm">&rarr;</span>
 
             {/* Step 3 */}
             <button
@@ -568,7 +572,7 @@ export default function ShieldPromptApp() {
                 if (result) setStage("results");
               }}
               disabled={!result && !isAnalyzing}
-              className={`flex items-center gap-2 text-xs font-medium transition ${
+              className={`flex shrink-0 items-center gap-1.5 sm:gap-2 text-xs font-medium transition ${
                 stage === "results"
                   ? "text-violet-400 font-semibold"
                   : result
@@ -577,7 +581,7 @@ export default function ShieldPromptApp() {
               }`}
             >
               <span
-                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
                   stage === "results"
                     ? "bg-violet-500 text-white"
                     : "bg-slate-800 text-slate-400"
@@ -585,7 +589,8 @@ export default function ShieldPromptApp() {
               >
                 3
               </span>
-              <span>Insights & Action</span>
+              <span className="hidden sm:inline">Insights & Action</span>
+              <span className="sm:hidden">Results</span>
             </button>
           </div>
         </div>
@@ -743,7 +748,7 @@ export default function ShieldPromptApp() {
 
             {/* Quick Sample Selector */}
             <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
-              <div className="mb-2.5 flex items-center justify-between">
+              <div className="mb-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <span className="text-xs font-semibold text-slate-300">
                   Or start with a realistic sample document:
                 </span>
@@ -773,9 +778,9 @@ export default function ShieldPromptApp() {
             </div>
 
             {/* Upload / Paste Area */}
-            <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5 sm:p-6">
+            <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4 sm:p-6">
               {/* Tab Selector */}
-              <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
                 <div className="flex gap-2">
                   <button
                     type="button"
@@ -892,21 +897,21 @@ export default function ShieldPromptApp() {
               )}
 
               {/* Stage 1 Action Bar */}
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
+              <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-800 pt-5">
                 <div className="flex items-center gap-2 text-xs text-slate-300">
-                  <Lock className="h-4 w-4 text-emerald-400" />
+                  <Lock className="h-4 w-4 shrink-0 text-emerald-400" />
                   <span>
                     <strong>{maskResult.secrets.length} private details</strong>{" "}
                     found and hidden safely on your device.
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center">
                   <button
                     type="button"
                     disabled={!rawText.trim() && !imageFile}
                     onClick={() => setStage("review")}
-                    className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     <span>Review Private Details</span>
                     <ArrowRight className="h-4 w-4" />
@@ -1035,8 +1040,8 @@ export default function ShieldPromptApp() {
             </div>
 
             {/* Document Comparison Section (Progressive Disclosure) */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-              <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
+              <div className="mb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-800 pb-3">
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
                     Document Comparison Preview
@@ -1047,7 +1052,7 @@ export default function ShieldPromptApp() {
                   </p>
                 </div>
 
-                <div className="flex gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-1">
+                <div className="flex shrink-0 gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-1">
                   <button
                     type="button"
                     onClick={() => setCompareDocTab("masked")}
@@ -1057,7 +1062,8 @@ export default function ShieldPromptApp() {
                         : "text-slate-400 hover:text-white"
                     }`}
                   >
-                    Cloaked Version (What AI Sees)
+                    <span className="hidden sm:inline">Cloaked Version (What AI Sees)</span>
+                    <span className="sm:hidden">Cloaked Version</span>
                   </button>
                   <button
                     type="button"
@@ -1068,7 +1074,8 @@ export default function ShieldPromptApp() {
                         : "text-slate-400 hover:text-white"
                     }`}
                   >
-                    Original Document
+                    <span className="hidden sm:inline">Original Document</span>
+                    <span className="sm:hidden">Original</span>
                   </button>
                 </div>
               </div>
@@ -1085,12 +1092,12 @@ export default function ShieldPromptApp() {
             </div>
 
             {/* Stage 2 Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5">
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-white">
                   Ready to analyze your document
                 </div>
-                <div className="flex items-center gap-2 text-xs text-slate-400">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                   <span>Analysis depth:</span>
                   <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-0.5">
                     <button
@@ -1119,12 +1126,12 @@ export default function ShieldPromptApp() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex items-center">
                 <button
                   type="button"
                   disabled={isAnalyzing}
                   onClick={() => runAnalysis(analysisDepth)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:bg-sky-400 disabled:opacity-50"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:bg-sky-400 disabled:opacity-50"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>Analyze Document &rarr;</span>
@@ -1169,8 +1176,8 @@ export default function ShieldPromptApp() {
             {result && !isAnalyzing && (
               <>
                 {/* Header & Risk Score Card */}
-                <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6">
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-5">
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 sm:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-800 pb-5">
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         {/* Risk Gauge Badge */}
@@ -1227,7 +1234,7 @@ export default function ShieldPromptApp() {
                     <button
                       type="button"
                       onClick={() => setShowRestoredNames((v) => !v)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700 self-start sm:self-auto"
                     >
                       {showRestoredNames ? (
                         <>
@@ -1287,8 +1294,8 @@ export default function ShieldPromptApp() {
                   </div>
 
                   {/* Ready-to-Send Suggested Reply */}
-                  <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/80 p-5">
-                    <div className="mb-2 flex items-center justify-between">
+                  <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/80 p-4 sm:p-5">
+                    <div className="mb-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <h4 className="text-sm font-bold text-white">
                           Suggested Reply
@@ -1301,7 +1308,7 @@ export default function ShieldPromptApp() {
                       <button
                         type="button"
                         onClick={handleCopyReply}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+                        className="self-start sm:self-auto inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
                       >
                         {copiedReply ? (
                           <>
@@ -1339,7 +1346,7 @@ export default function ShieldPromptApp() {
                   </div>
 
                   {/* Actions to Start Over or Re-check */}
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
+                  <div className="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-slate-800 pt-5">
                     <button
                       type="button"
                       onClick={handleStartOver}
@@ -1353,7 +1360,7 @@ export default function ShieldPromptApp() {
                       <button
                         type="button"
                         onClick={() => setStage("review")}
-                        className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                        className="w-full sm:w-auto rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700 text-center"
                       >
                         Review Cloaked Privacy Shield
                       </button>

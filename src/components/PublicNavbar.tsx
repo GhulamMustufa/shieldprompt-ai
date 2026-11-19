@@ -7,22 +7,40 @@ import { Shield, Menu, X, ArrowRight } from "lucide-react";
 export function PublicNavbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (typeof window !== "undefined") {
+      const isAnchor = href.startsWith("#") || href.startsWith("/#");
+      if (isAnchor && (window.location.pathname === "/" || window.location.pathname === "")) {
+        const id = href.replace(/^\/?#/, "");
+        const elem = document.getElementById(id);
+        if (elem) {
+          e.preventDefault();
+          setMobileMenuOpen(false);
+          elem.scrollIntoView({ behavior: "smooth", block: "start" });
+          window.history.pushState(null, "", `#${id}`);
+          return;
+        }
+      }
+    }
+    setMobileMenuOpen(false);
+  };
+
   return (
     <header className="safe-top-header sticky top-0 z-40 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
         {/* Brand Logo */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 transition hover:opacity-90"
+          className="flex shrink-0 items-center gap-2.5 transition hover:opacity-90 whitespace-nowrap"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
             <Shield className="h-5 w-5" aria-hidden="true" />
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-base font-bold tracking-tight text-white">
+          <div className="flex items-center gap-1.5 whitespace-nowrap">
+            <span className="text-base font-bold tracking-tight text-white whitespace-nowrap">
               ShieldPrompt
             </span>
-            <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300 ring-1 ring-sky-500/25">
+            <span className="hidden sm:inline-flex rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-semibold text-sky-300 ring-1 ring-sky-500/25">
               #BuildHybridAI
             </span>
           </div>
@@ -34,37 +52,43 @@ export function PublicNavbar() {
           className="hidden md:flex items-center gap-7 text-xs font-medium text-slate-300"
         >
           <Link
-            href="/how-it-works"
+            href="/#how-it-works"
+            onClick={(e) => handleNavClick(e, "/#how-it-works")}
             className="transition hover:text-white"
           >
             How it works
           </Link>
           <Link
             href="/#why-shieldprompt"
+            onClick={(e) => handleNavClick(e, "/#why-shieldprompt")}
             className="transition hover:text-white"
           >
             Features
           </Link>
           <Link
             href="/#use-cases"
+            onClick={(e) => handleNavClick(e, "/#use-cases")}
             className="transition hover:text-white"
           >
             Use Cases
           </Link>
           <Link
             href="/privacy"
+            onClick={(e) => handleNavClick(e, "/privacy")}
             className="transition hover:text-white"
           >
             Privacy
           </Link>
           <Link
             href="/about"
+            onClick={(e) => handleNavClick(e, "/about")}
             className="transition hover:text-white"
           >
             About
           </Link>
           <Link
             href="/#faq"
+            onClick={(e) => handleNavClick(e, "/#faq")}
             className="transition hover:text-white"
           >
             FAQ
@@ -99,43 +123,43 @@ export function PublicNavbar() {
         <div className="border-b border-slate-800 bg-slate-950 px-4 py-5 md:hidden">
           <nav className="flex flex-col gap-3.5 text-sm font-medium text-slate-300">
             <Link
-              href="/how-it-works"
-              onClick={() => setMobileMenuOpen(false)}
+              href="/#how-it-works"
+              onClick={(e) => handleNavClick(e, "/#how-it-works")}
               className="transition hover:text-white"
             >
               How it works
             </Link>
             <Link
               href="/#why-shieldprompt"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => handleNavClick(e, "/#why-shieldprompt")}
               className="transition hover:text-white"
             >
               Features
             </Link>
             <Link
               href="/#use-cases"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => handleNavClick(e, "/#use-cases")}
               className="transition hover:text-white"
             >
               Use Cases
             </Link>
             <Link
               href="/privacy"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => handleNavClick(e, "/privacy")}
               className="transition hover:text-white"
             >
               Privacy
             </Link>
             <Link
               href="/about"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => handleNavClick(e, "/about")}
               className="transition hover:text-white"
             >
               About
             </Link>
             <Link
               href="/#faq"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={(e) => handleNavClick(e, "/#faq")}
               className="transition hover:text-white"
             >
               FAQ

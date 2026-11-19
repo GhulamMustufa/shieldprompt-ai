@@ -137,15 +137,15 @@ export function FirebaseConfigDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...({ closedby: "any" } as Record<string, string>)}
-      className="m-auto w-full max-w-lg rounded-2xl border border-slate-700/80 bg-slate-900 p-0 text-slate-100 shadow-2xl"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-slate-700/80 bg-slate-900 p-0 text-slate-100 shadow-2xl"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
+      <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3.5 sm:px-6 sm:py-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
             <Flame className="h-4 w-4" />
           </div>
           <div>
-            <h2 id={titleId} className="text-base font-semibold text-white">
+            <h2 id={titleId} className="text-sm sm:text-base font-semibold text-white">
               Connect Live Firebase AI Logic
             </h2>
             <p className="text-xs text-slate-400">
@@ -157,13 +157,13 @@ export function FirebaseConfigDialog({
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close Firebase setup"
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white shrink-0"
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      <form onSubmit={handleSave} className="space-y-4 px-6 py-5">
+      <form onSubmit={handleSave} className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
         <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-3 text-xs leading-relaxed text-sky-200">
           Copy your web app keys from{" "}
           <span className="font-semibold text-white">
@@ -246,16 +246,16 @@ export function FirebaseConfigDialog({
           />
         </label>
 
-        <div className="flex items-center justify-between border-t border-slate-800 pt-4">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-800 pt-4">
           <button
             type="button"
             onClick={handleDisconnect}
-            className="text-xs font-medium text-slate-400 transition hover:text-rose-400"
+            className="text-xs font-medium text-slate-400 transition hover:text-rose-400 text-center sm:text-left"
           >
             Use Demo Mode Instead
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
@@ -265,7 +265,7 @@ export function FirebaseConfigDialog({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
               Save &amp; Enable Live AI

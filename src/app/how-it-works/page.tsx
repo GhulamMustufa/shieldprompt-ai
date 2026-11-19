@@ -23,7 +23,7 @@ export default function HowItWorksPage() {
     <div className="min-h-dvh bg-[#090d16] text-slate-100 selection:bg-sky-500/30 selection:text-sky-100">
       <PublicNavbar />
 
-      <main className="mx-auto max-w-4xl px-4 py-14 sm:px-6 sm:py-20">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-14">
         <div className="text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
             <Layers className="h-3.5 w-3.5" />

@@ -101,10 +101,12 @@ export function InstallPwaButton() {
         hidden={!canInstall}
         aria-disabled={installing ? "true" : undefined}
         onClick={handleInstallClick}
-        className="inline-flex items-center gap-1.5 rounded-full bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/35 transition hover:bg-sky-500/25"
+        title="Install ShieldPrompt Web App"
+        aria-label="Install ShieldPrompt Web App"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sky-500/15 px-2.5 py-1.5 text-xs font-semibold text-sky-300 ring-1 ring-sky-500/35 transition hover:bg-sky-500/25"
       >
-        <Download className="h-3.5 w-3.5" aria-hidden="true" />
-        Install App
+        <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span className="hidden sm:inline">Install App</span>
       </button>
       <span role="status" className="sr-only">
         {statusMessage}
