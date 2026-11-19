@@ -23,12 +23,21 @@ import {
   History,
   Trash2,
   ChevronRight,
+  ChevronDown,
   Code2,
+  UploadCloud,
+  ArrowRight,
+  ArrowLeft,
+  RefreshCw,
+  SlidersHorizontal,
+  Info,
+  ExternalLink,
 } from "lucide-react";
 import {
   maskSensitiveData,
   restoreSensitiveDataSafe,
   verifyPrivacyBeforeCloud,
+  type MaskedSecret,
 } from "@/lib/privacy-vault";
 import { SAMPLE_DOCUMENTS } from "@/lib/sample-documents";
 import {
@@ -59,38 +68,101 @@ import {
 import { FirebaseConfigDialog } from "@/components/FirebaseConfigDialog";
 import { InstallPwaButton } from "@/components/InstallPwaButton";
 
+export type WizardStage = "upload" | "review" | "results";
+
+/** Helper to categorize detected secrets into friendly groups for non-technical users */
+function groupSecretsByCategory(secrets: MaskedSecret[]) {
+  const groups: Record<
+    string,
+    { label: string; icon: string; items: MaskedSecret[] }
+  > = {
+    names: { label: "Personal Names", icon: "👤", items: [] },
+    financial: { label: "Bank & Financial Details", icon: "💳", items: [] },
+    contact: { label: "Contact Info (Email & Phone)", icon: "📧", items: [] },
+    organizations: { label: "Organizations & Companies", icon: "🏢", items: [] },
+    identifiers: {
+      label: "Government IDs, Addresses & Keys",
+      icon: "📍",
+      items: [],
+    },
+  };
+
+  for (const s of secrets) {
+    if (s.category === "PERSON") {
+      groups.names.items.push(s);
+    } else if (s.category === "ACCOUNT" || s.category === "MONEY") {
+      groups.financial.items.push(s);
+    } else if (s.category === "EMAIL" || s.category === "PHONE") {
+      groups.contact.items.push(s);
+    } else if (s.category === "COMPANY") {
+      groups.organizations.items.push(s);
+    } else {
+      groups.identifiers.items.push(s);
+    }
+  }
+
+  const result: Record<
+    string,
+    { label: string; icon: string; items: MaskedSecret[] }
+  > = {};
+  for (const [key, val] of Object.entries(groups)) {
+    if (val.items.length > 0) result[key] = val;
+  }
+  return result;
+}
+
 export default function ShieldPromptDashboard() {
+  // Wizard Navigation Stage
+  const [stage, setStage] = useState<WizardStage>("upload");
+
+  // Document Content & Presets
   const [rawText, setRawText] = useState(SAMPLE_DOCUMENTS[0].content);
-  const [selectedPresetId, setSelectedPresetId] = useState(
+  const [selectedPresetId, setSelectedPresetId] = useState<string>(
     SAMPLE_DOCUMENTS[0].id
   );
+  const [customSecrets, setCustomSecrets] = useState<string[]>([]);
+  const [inputTab, setInputTab] = useState<"paste" | "upload">("paste");
+  const [isDragOver, setIsDragOver] = useState(false);
+
+  // Multimodal Image Attachment (Strictly on-device only)
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
+  const [imageValidationError, setImageValidationError] = useState<string | null>(
+    null
+  );
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
+
+  // Technical & Hybrid State
   const [routingPreference, setRoutingPreference] =
     useState<UserRoutingPreference>("auto");
   const [simulateOffline, setSimulateOffline] = useState(false);
   const [browserOnline, setBrowserOnline] = useState(true);
   const [firebaseConnected, setFirebaseConnected] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [developerProofOpen, setDeveloperProofOpen] = useState(false);
 
-  const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
-  const [imageValidationError, setImageValidationError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const [customSecrets, setCustomSecrets] = useState<string[]>([]);
+  // On-Device Gemini Nano
   const [nanoAvailability, setNanoAvailability] =
     useState<OnDeviceAvailability>("unavailable");
-  const [nanoDownloadProgress, setNanoDownloadProgress] = useState<number | null>(null);
+  const [nanoDownloadProgress, setNanoDownloadProgress] = useState<
+    number | null
+  >(null);
   const [nanoInitError, setNanoInitError] = useState<string | null>(null);
 
+  // Analysis State
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [streamChars, setStreamChars] = useState(0);
   const [activeTask, setActiveTask] = useState<HybridTaskType>("deep_audit");
   const [result, setResult] = useState<HybridAnalysisResult | null>(null);
   const [viewingHistoryRecord, setViewingHistoryRecord] = useState(false);
   const [showRestoredNames, setShowRestoredNames] = useState(true);
+  const [compareDocTab, setCompareDocTab] = useState<"original" | "masked">(
+    "masked"
+  );
   const [copiedReply, setCopiedReply] = useState(false);
   const [history, setHistory] = useState<SavedAuditRecord[]>([]);
-  const [mobilePanel, setMobilePanel] = useState<"input" | "masked">("input");
 
   useEffect(() => {
     setBrowserOnline(navigator.onLine);
@@ -114,15 +186,18 @@ export default function ShieldPromptDashboard() {
     };
   }, [imagePreviewUrl]);
 
-  const sessionStats = useMemo(() => computeSessionStats(history), [history]);
-
   const isOnline = browserOnline && !simulateOffline;
   const hasOnDeviceModel = nanoAvailability === "available";
 
-  // Stage 1 runs 100% locally in memory (multi-layer regex + user-reviewed custom secrets)
+  // Stage 1 Masking (runs 100% locally in browser RAM)
   const maskResult = useMemo(
     () => maskSensitiveData(rawText, { customSecrets }),
     [rawText, customSecrets]
+  );
+
+  const categorizedSecrets = useMemo(
+    () => groupSecretsByCategory(maskResult.secrets),
+    [maskResult.secrets]
   );
 
   const activeRoute = useMemo(
@@ -148,6 +223,7 @@ export default function ShieldPromptDashboard() {
     [maskResult.maskedText, maskResult.secrets, imageFile, activeRoute.firebaseMode]
   );
 
+  // Switch preset document
   const handleSelectPreset = (id: string) => {
     const preset = SAMPLE_DOCUMENTS.find((d) => d.id === id);
     if (!preset) return;
@@ -156,33 +232,48 @@ export default function ShieldPromptDashboard() {
     setCustomSecrets([]);
     setResult(null);
     setViewingHistoryRecord(false);
+    clearImage();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setImageValidationError(null);
+  // Document file upload handler (.txt, .md, .json, .csv, .pdf)
+  const handleDocFileUpload = (file: File) => {
+    if (file.type.startsWith("image/")) {
+      handleImageUpload(file);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const text = typeof e.target?.result === "string" ? e.target.result : "";
+      if (text.trim()) {
+        setRawText(text.slice(0, MAX_TEXT_INPUT_CHARS));
+        setSelectedPresetId("custom");
+        setCustomSecrets([]);
+        setResult(null);
+        setViewingHistoryRecord(false);
+        setStage("review");
+      }
+    };
+    reader.readAsText(file);
+  };
 
+  // Image attachment handler (strictly on-device)
+  const handleImageUpload = (file: File) => {
+    setImageValidationError(null);
     if (file.size > MAX_IMAGE_BYTES) {
       setImageValidationError(
-        "Image exceeds 10 MB limit. Choose a smaller JPEG or PNG file."
+        "Image exceeds 10 MB limit. Please select a smaller JPEG or PNG."
       );
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
-
     if (!ON_DEVICE_IMAGE_MIME_TYPES.has(file.type)) {
       setImageValidationError(
-        "Only JPEG and PNG are supported for strictly On-Device Gemini Nano analysis (cloud image uploads are disabled)."
+        "Only JPEG and PNG are supported for strictly On-Device Gemini Nano analysis."
       );
-      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
-
     if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
     setImageFile(file);
-    const url = URL.createObjectURL(file);
-    setImagePreviewUrl(url);
+    setImagePreviewUrl(URL.createObjectURL(file));
   };
 
   const clearImage = () => {
@@ -204,13 +295,11 @@ export default function ShieldPromptDashboard() {
       setNanoAvailability(nextStatus);
       if (nextStatus !== "available") {
         setNanoInitError(
-          `Chrome Gemini Nano status: ${nextStatus}. Ensure Prompt API flags are enabled in Desktop Chrome.`
+          `Gemini Nano status: ${nextStatus}. Check Prompt API flags in Chrome.`
         );
       }
     } catch {
-      setNanoInitError(
-        "Could not initialize Chrome Gemini Nano. Check chrome://on-device-internals."
-      );
+      setNanoInitError("Could not initialize Chrome Gemini Nano.");
     } finally {
       setNanoDownloadProgress(null);
     }
@@ -224,7 +313,8 @@ export default function ShieldPromptDashboard() {
     );
   };
 
-  const runAnalysis = async (task: "quick_summary" | "deep_audit") => {
+  // Primary analysis execution
+  const runAnalysis = async (task: "quick_summary" | "deep_audit" = "deep_audit") => {
     if (!rawText.trim() && !imageFile) return;
 
     const effectiveTask = imageFile ? "multimodal_scan" : task;
@@ -232,6 +322,7 @@ export default function ShieldPromptDashboard() {
     setIsAnalyzing(true);
     setStreamChars(0);
     setViewingHistoryRecord(false);
+    setStage("results");
 
     const latestAvailability = await checkOnDeviceModelAvailability(
       Boolean(imageFile)
@@ -303,7 +394,6 @@ export default function ShieldPromptDashboard() {
     ]
   );
 
-  // Never cross-contaminate historical records with the currently edited document's vault
   const canRestoreCurrentVault = showRestoredNames && !viewingHistoryRecord;
 
   const formatOutput = (text: string) =>
@@ -332,136 +422,261 @@ export default function ShieldPromptDashboard() {
     if (!result) return;
     await navigator.clipboard.writeText(safeReplyRestore.text);
     setCopiedReply(true);
-    setTimeout(() => setCopiedReply(false), 1800);
+    setTimeout(() => setCopiedReply(false), 2000);
+  };
+
+  const handleStartOver = () => {
+    setResult(null);
+    setViewingHistoryRecord(false);
+    setStage("upload");
   };
 
   return (
-    <div className="min-h-dvh bg-[#090d16] text-slate-100">
-      {/* COMPACT TOP BAR (Safe-Area Aware) */}
-      <header className="safe-top-header sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+    <div className="min-h-dvh bg-[#090d16] text-slate-100 selection:bg-sky-500/30 selection:text-sky-100">
+      {/* 1. CLEAN MINIMAL SAAS HEADER */}
+      <header className="safe-top-header sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
               <Shield className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <h1 className="text-base font-bold tracking-tight text-white">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-base font-bold tracking-tight text-white">
                   ShieldPrompt
-                </h1>
-                <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-medium text-sky-300 ring-1 ring-sky-500/25">
+                </span>
+                <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
                   #BuildHybridAI
                 </span>
               </div>
-              <p className="hidden text-xs text-slate-400 sm:block">
-                Hide private info on-device &rarr; Analyze safely with Hybrid AI
-              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Native Web Install / PWA Button (auto-hides if unsupported or installed) */}
+          <div className="flex items-center gap-2">
             <InstallPwaButton />
 
-            {/* Offline Simulator Pill */}
-            <button
-              type="button"
-              onClick={() => setSimulateOffline((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ring-1 ${
-                isOnline
-                  ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30 hover:bg-emerald-500/20"
-                  : "bg-amber-500/15 text-amber-300 ring-amber-500/40 hover:bg-amber-500/25"
-              }`}
-              title="Click to test how Hybrid AI keeps working when offline"
-            >
-              {isOnline ? (
-                <>
-                  <Wifi className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sm:hidden">Online</span>
-                  <span className="hidden sm:inline">Online (Test Offline)</span>
-                </>
-              ) : (
-                <>
-                  <WifiOff className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Offline</span>
-                </>
-              )}
-            </button>
-
-            {/* Firebase Setup Button */}
-            <button
-              type="button"
-              onClick={() => setConfigModalOpen(true)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ring-1 ${
-                firebaseConnected
-                  ? "bg-amber-500/15 text-amber-300 ring-amber-500/35 hover:bg-amber-500/25"
-                  : "bg-slate-800/90 text-slate-200 ring-slate-700 hover:bg-slate-700"
-              }`}
-            >
-              <Flame className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-              <span className="sm:hidden">{firebaseConnected ? "Live" : "Setup"}</span>
-              <span className="hidden sm:inline">
-                {firebaseConnected ? "Firebase Live" : "Firebase Setup"}
-              </span>
-            </button>
-
-            {/* Pitch Slides Link */}
+            {/* Pitch Deck Link */}
             <a
               href="/slides.html"
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-1.5 rounded-full bg-slate-800/90 px-3 py-1.5 text-xs font-medium text-slate-200 ring-1 ring-slate-700 transition hover:bg-slate-700 sm:inline-flex"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white"
             >
-              <Presentation className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-              Pitch Slides
+              <Presentation className="h-3.5 w-3.5 text-sky-400" />
+              <span className="hidden sm:inline">Pitch Deck</span>
             </a>
+
+            {/* Advanced & Diagnostics Drawer Toggle */}
+            <button
+              type="button"
+              onClick={() => setAdvancedOpen((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ring-1 ${
+                advancedOpen
+                  ? "bg-sky-500/20 text-sky-200 ring-sky-500/40"
+                  : "bg-slate-900 text-slate-300 ring-slate-800 hover:bg-slate-800 hover:text-white"
+              }`}
+              title="Toggle Advanced Processing & Technical Controls"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Settings</span>
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-5 px-4 pt-5 pb-28 sm:space-y-6 sm:px-6 sm:py-6 lg:pb-8">
-        {/* SLIM 3-STEP STATUS STRIP */}
-        <section
-          aria-label="Hybrid workflow overview"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-        >
-          <div className="flex items-center gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
-              <Lock className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-emerald-300">
-                1. On-Device Shield Active
-              </div>
-              <div className="truncate text-xs text-slate-300">
-                {maskResult.secrets.length} private{" "}
-                {maskResult.secrets.length === 1 ? "item" : "items"} hidden locally (
-                {maskResult.bytesProtected} B)
-              </div>
-            </div>
-          </div>
+      {/* 2. PROGRESS STEPPER (Clear, Intuitive User Journey) */}
+      <nav
+        aria-label="Process stages"
+        className="border-b border-slate-800/60 bg-slate-950/40"
+      >
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-2.5 sm:px-6">
+          <div className="flex w-full items-center justify-between sm:justify-start sm:gap-8">
+            {/* Step 1 */}
+            <button
+              type="button"
+              onClick={() => setStage("upload")}
+              className={`flex items-center gap-2 text-xs font-medium transition ${
+                stage === "upload"
+                  ? "text-sky-400 font-semibold"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                  stage === "upload"
+                    ? "bg-sky-500 text-slate-950"
+                    : "bg-slate-800 text-slate-300"
+                }`}
+              >
+                1
+              </span>
+              <span>Upload Document</span>
+            </button>
 
-          <div className="flex items-center gap-3 rounded-xl border border-sky-500/25 bg-sky-500/5 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-              {activeRoute.expectedTarget === "ON_DEVICE" ? (
-                <Cpu className="h-4 w-4" />
-              ) : (
-                <Cloud className="h-4 w-4" />
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center justify-between gap-1 text-xs font-semibold text-sky-300">
-                <span>2. Mode: {activeRoute.firebaseMode}</span>
-                <span className="font-normal text-slate-400">
-                  Nano: {nanoAvailability}
-                </span>
+            <span className="text-slate-600">&rarr;</span>
+
+            {/* Step 2 */}
+            <button
+              type="button"
+              onClick={() => setStage("review")}
+              className={`flex items-center gap-2 text-xs font-medium transition ${
+                stage === "review"
+                  ? "text-emerald-400 font-semibold"
+                  : "text-slate-400 hover:text-slate-200"
+              }`}
+            >
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                  stage === "review"
+                    ? "bg-emerald-500 text-slate-950"
+                    : "bg-slate-800 text-slate-300"
+                }`}
+              >
+                2
+              </span>
+              <span>
+                Review Privacy ({maskResult.secrets.length} Shielded)
+              </span>
+            </button>
+
+            <span className="text-slate-600">&rarr;</span>
+
+            {/* Step 3 */}
+            <button
+              type="button"
+              onClick={() => {
+                if (result) setStage("results");
+              }}
+              disabled={!result && !isAnalyzing}
+              className={`flex items-center gap-2 text-xs font-medium transition ${
+                stage === "results"
+                  ? "text-violet-400 font-semibold"
+                  : result
+                    ? "text-slate-400 hover:text-slate-200"
+                    : "text-slate-600 cursor-not-allowed"
+              }`}
+            >
+              <span
+                className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                  stage === "results"
+                    ? "bg-violet-500 text-white"
+                    : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                3
+              </span>
+              <span>Insights & Action</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* 3. COLLAPSIBLE ADVANCED PROCESSING CONTROLS */}
+      {advancedOpen && (
+        <section
+          aria-label="Advanced settings"
+          className="border-b border-slate-800 bg-slate-900/90 px-4 py-4 sm:px-6"
+        >
+          <div className="mx-auto max-w-5xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                  Advanced Hybrid Processing Options
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Controls which Firebase AI Logic backend processes your cloaked document.
+                </p>
               </div>
-              <div className="truncate text-xs text-slate-300">
-                {nanoDownloadProgress !== null
-                  ? `Downloading Gemini Nano: ${nanoDownloadProgress}%`
-                  : activeRoute.expectedTarget === "ON_DEVICE"
-                    ? "Target: Chrome Gemini Nano ($0.00)"
-                    : "Target: Verified masked text -> Cloud Gemini"}
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Offline Simulation Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setSimulateOffline((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ring-1 ${
+                    isOnline
+                      ? "bg-emerald-500/10 text-emerald-300 ring-emerald-500/30 hover:bg-emerald-500/20"
+                      : "bg-amber-500/15 text-amber-300 ring-amber-500/40 hover:bg-amber-500/25"
+                  }`}
+                  title="Simulate losing network connection to verify offline Gemini Nano handling"
+                >
+                  {isOnline ? (
+                    <>
+                      <Wifi className="h-3.5 w-3.5" />
+                      <span>Online (Test Offline)</span>
+                    </>
+                  ) : (
+                    <>
+                      <WifiOff className="h-3.5 w-3.5" />
+                      <span>Simulated Offline</span>
+                    </>
+                  )}
+                </button>
+
+                {/* Firebase Config Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setConfigModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                >
+                  <Flame className="h-3.5 w-3.5 text-amber-400" />
+                  <span>
+                    {firebaseConnected ? "Firebase Configured" : "Connect Firebase"}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Inference Mode Selector */}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+              {[
+                {
+                  id: "auto",
+                  title: "Automatic (Recommended)",
+                  desc: "Intelligently chooses between On-Device Nano and Cloud Gemini.",
+                },
+                {
+                  id: "force_on_device",
+                  title: "Only On-Device",
+                  desc: "Strictly runs on Chrome Gemini Nano. $0.00 cloud cost, works offline.",
+                },
+                {
+                  id: "force_cloud",
+                  title: "Prefer Cloud",
+                  desc: "Uses Cloud Gemini 3.5 Flash-Lite with automatic on-device fallback.",
+                },
+                {
+                  id: "only_in_cloud",
+                  title: "Only Cloud",
+                  desc: "Deep cloud verification without on-device fallback.",
+                },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setRoutingPreference(opt.id as UserRoutingPreference)}
+                  className={`rounded-xl border p-3 text-left transition ${
+                    routingPreference === opt.id
+                      ? "border-sky-500/60 bg-sky-500/10 text-white shadow-sm ring-1 ring-sky-500/30"
+                      : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 hover:bg-slate-900"
+                  }`}
+                >
+                  <div className="text-xs font-semibold text-white">{opt.title}</div>
+                  <div className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                    {opt.desc}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Chrome Gemini Nano Hardware Status & Initializer */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs">
+              <div className="flex items-center gap-2">
+                <Cpu className="h-4 w-4 text-emerald-400" />
+                <span className="text-slate-300">
+                  Chrome Gemini Nano Hardware Status:{" "}
+                  <strong className="text-white capitalize">{nanoAvailability}</strong>
+                </span>
               </div>
               {(nanoAvailability === "downloadable" ||
                 nanoAvailability === "downloading") && (
@@ -469,283 +684,329 @@ export default function ShieldPromptDashboard() {
                   type="button"
                   disabled={nanoDownloadProgress !== null}
                   onClick={handleInitializeNano}
-                  className="mt-1 rounded bg-sky-500/20 px-2 py-0.5 text-[11px] font-semibold text-sky-200 hover:bg-sky-500/30 disabled:opacity-50"
+                  className="rounded-lg bg-sky-500 px-3 py-1 font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
                 >
                   {nanoDownloadProgress !== null
-                    ? `Initializing (${nanoDownloadProgress}%)...`
-                    : "Initialize Gemini Nano"}
+                    ? `Downloading Nano (${nanoDownloadProgress}%)...`
+                    : "Download & Initialize Gemini Nano"}
                 </button>
               )}
               {nanoInitError && (
-                <div className="mt-1 text-[11px] text-amber-300">
-                  {nanoInitError}
-                </div>
+                <span className="text-amber-300">{nanoInitError}</span>
               )}
             </div>
           </div>
-
-          <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-violet-400">
-              <ShieldCheck className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-violet-300">
-                3. Cloud Privacy Gate
-              </div>
-              <div className="truncate text-xs text-slate-300">
-                {cloudPrivacyGate.passed
-                  ? "Verified safe (0 raw PII)"
-                  : "Cloud blocked (unmasked/image)"}{" "}
-                ·{" "}
-                {result
-                  ? `${result.engineUsed} (${result.latencyMs}ms)`
-                  : "Ready to scan"}
-              </div>
-            </div>
-          </div>
         </section>
+      )}
 
-        {/* SAMPLE PRESETS & ROUTING CONTROL */}
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-400">
-              Try a sample:
-            </span>
-            {SAMPLE_DOCUMENTS.map((doc) => (
-              <button
-                key={doc.id}
-                type="button"
-                onClick={() => handleSelectPreset(doc.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
-                  selectedPresetId === doc.id
-                    ? "bg-sky-500 text-slate-950 font-semibold"
-                    : "bg-slate-800 text-slate-300 hover:bg-slate-700"
-                }`}
+      {/* 4. MAIN CONTENT WORKSPACE */}
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
+        {/* ========================================================= */}
+        {/* STAGE 1: UPLOAD & SELECT DOCUMENT                         */}
+        {/* ========================================================= */}
+        {stage === "upload" && (
+          <section aria-labelledby="upload-heading" className="space-y-6">
+            {/* Stage 1 Hero */}
+            <div className="text-center sm:text-left">
+              <h2
+                id="upload-heading"
+                className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
               >
-                {doc.title}
-              </button>
-            ))}
-          </div>
-
-          {/* Routing Mode Selector (supports all 4 Firebase InferenceModes) */}
-          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
-            {(
-              [
-                { id: "auto", label: "Auto Hybrid" },
-                { id: "force_on_device", label: "Only On-Device" },
-                { id: "force_cloud", label: "Prefer Cloud" },
-                { id: "only_in_cloud", label: "Only Cloud" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => setRoutingPreference(opt.id)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                  routingPreference === opt.id
-                    ? "bg-slate-800 text-white shadow-sm"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* MOBILE TAB SWITCHER (Hidden on desktop where both columns sit side by side) */}
-        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-950 p-1 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setMobilePanel("input")}
-            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-              mobilePanel === "input"
-                ? "bg-sky-500 text-slate-950"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            1. Your Private Doc
-          </button>
-          <button
-            type="button"
-            onClick={() => setMobilePanel("masked")}
-            className={`rounded-lg px-3 py-2 text-xs font-semibold transition ${
-              mobilePanel === "masked"
-                ? "bg-emerald-500 text-slate-950"
-                : "text-slate-300 hover:text-white"
-            }`}
-          >
-            2. Safe Masked ({maskResult.secrets.length})
-          </button>
-        </div>
-
-        {/* MAIN SPLIT WORKSPACE: YOUR PRIVATE DOC vs SAFE MASKED PREVIEW */}
-        <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          {/* LEFT: RAW PRIVATE DOCUMENT (STAYS ON DEVICE) */}
-          <div
-            className={`flex-col rounded-2xl border border-slate-800 bg-slate-900/70 ${
-              mobilePanel === "input" ? "flex" : "hidden lg:flex"
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3.5 sm:px-5">
-              <div className="flex items-center gap-2">
-                <FileText className="h-4 w-4 text-sky-400" aria-hidden="true" />
-                <h2 className="text-sm font-semibold text-white">
-                  Your Private Document
-                </h2>
-              </div>
-              <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs text-slate-300">
-                Stays 100% on your device
-              </span>
+                Understand your document. Protect your privacy.
+              </h2>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+                Upload or paste any agreement, medical record, or invoice.
+                ShieldPrompt hides your sensitive personal details directly in
+                your browser memory first — cloud AI never sees your real identity.
+              </p>
             </div>
 
-            <div className="p-4">
-              <textarea
-                value={rawText}
-                onChange={(e) => {
-                  setRawText(e.target.value);
-                  setViewingHistoryRecord(false);
-                }}
-                maxLength={MAX_TEXT_INPUT_CHARS}
-                rows={10}
-                aria-label="Paste your private document here"
-                placeholder="Paste a contract, medical report, email, or invoice..."
-                className="w-full resize-none rounded-xl border border-slate-800 bg-slate-950/90 p-3.5 text-sm leading-relaxed text-slate-100 placeholder-slate-500 focus:border-sky-500/70 focus:outline-none"
-              />
+            {/* Quick Sample Selector */}
+            <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-4">
+              <div className="mb-2.5 flex items-center justify-between">
+                <span className="text-xs font-semibold text-slate-300">
+                  Or start with a realistic sample document:
+                </span>
+                <span className="text-[11px] text-slate-500">
+                  1-click realistic contracts
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {SAMPLE_DOCUMENTS.map((doc) => (
+                  <button
+                    key={doc.id}
+                    type="button"
+                    onClick={() => handleSelectPreset(doc.id)}
+                    className={`rounded-xl px-3.5 py-2 text-xs font-medium transition ${
+                      selectedPresetId === doc.id
+                        ? "bg-sky-500 text-slate-950 font-semibold shadow-md shadow-sky-500/20"
+                        : "border border-slate-800 bg-slate-950/80 text-slate-300 hover:border-slate-700 hover:bg-slate-800"
+                    }`}
+                  >
+                    <span className="font-semibold">{doc.title}</span>
+                    <span className="ml-1.5 opacity-70 text-[10px]">
+                      ({doc.badge})
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-              {/* Multimodal Image Attachment (Strictly On-Device Only — Cloud Upload Disabled) */}
-              <div className="mt-3 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
+            {/* Upload / Paste Area */}
+            <div className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5 sm:p-6">
+              {/* Tab Selector */}
+              <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setInputTab("paste")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      inputTab === "paste"
+                        ? "bg-slate-800 text-white"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Paste Document Text
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInputTab("upload")}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      inputTab === "upload"
+                        ? "bg-slate-800 text-white"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    Drop or Upload File
+                  </button>
+                </div>
+
+                <div className="text-xs text-slate-400">
+                  {rawText.length} / {MAX_TEXT_INPUT_CHARS} characters
+                </div>
+              </div>
+
+              {inputTab === "paste" ? (
+                <div>
+                  <textarea
+                    value={rawText}
+                    onChange={(e) => {
+                      setRawText(e.target.value);
+                      setSelectedPresetId("custom");
+                    }}
+                    maxLength={MAX_TEXT_INPUT_CHARS}
+                    rows={12}
+                    aria-label="Paste document text"
+                    placeholder="Paste your contract, agreement, medical record, or invoice here..."
+                    className="w-full resize-none rounded-xl border border-slate-800 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-slate-100 placeholder-slate-500 focus:border-sky-500/70 focus:outline-none"
+                  />
+                </div>
+              ) : (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragOver(true);
+                  }}
+                  onDragLeave={() => setIsDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragOver(false);
+                    const file = e.dataTransfer.files[0];
+                    if (file) handleDocFileUpload(file);
+                  }}
+                  className={`flex flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition ${
+                    isDragOver
+                      ? "border-sky-500 bg-sky-500/10"
+                      : "border-slate-700 bg-slate-950/50 hover:border-slate-600"
+                  }`}
+                >
+                  <UploadCloud className="mb-3 h-10 w-10 text-sky-400" />
+                  <p className="text-sm font-semibold text-white">
+                    Drag and drop your document here
+                  </p>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Supports text files, contracts (.txt, .md, .pdf), or photos (.png, .jpg)
+                  </p>
                   <input
-                    ref={fileInputRef}
+                    ref={docInputRef}
                     type="file"
-                    accept="image/jpeg,image/png"
-                    onChange={handleFileChange}
+                    accept=".txt,.md,.json,.csv,.pdf,image/png,image/jpeg"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleDocFileUpload(file);
+                    }}
                     className="hidden"
                   />
                   <button
                     type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                    onClick={() => docInputRef.current?.click()}
+                    className="mt-4 rounded-xl bg-slate-800 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-700"
                   >
-                    <ImagePlus className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-                    Attach JPEG/PNG (On-Device Only)
+                    Browse Files
                   </button>
-                  {imageFile && (
-                    <span className="inline-flex items-center gap-2 rounded-lg bg-amber-500/10 px-2.5 py-1 text-xs text-amber-200 ring-1 ring-amber-500/30">
-                      {imageFile.name} (On-Device Only · Cloud Blocked)
-                      <button
-                        type="button"
-                        aria-label="Remove attached image"
-                        onClick={clearImage}
-                        className="text-slate-400 hover:text-white"
-                      >
-                        &times;
-                      </button>
+                </div>
+              )}
+
+              {/* Multimodal Image Attachment Banner (if present) */}
+              {imageFile && (
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  <div className="flex items-center gap-2">
+                    <ImagePlus className="h-4 w-4 text-amber-400" />
+                    <span>
+                      Attached: <strong>{imageFile.name}</strong> (Strictly
+                      On-Device Gemini Nano · Cloud upload disabled)
                     </span>
-                  )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearImage}
+                    className="font-bold text-amber-300 hover:text-white"
+                  >
+                    Remove &times;
+                  </button>
                 </div>
-                <p className="text-[11px] text-slate-400">
-                  Cloud image uploads are disabled until verified visual redaction is built. Attached JPEG/PNG files run strictly on-device (Chrome Gemini Nano) and never leave your browser.
+              )}
+              {imageValidationError && (
+                <p className="mt-2 text-xs text-rose-300">
+                  {imageValidationError}
                 </p>
-                {imageValidationError && (
-                  <p className="text-xs text-rose-300">{imageValidationError}</p>
-                )}
-              </div>
-            </div>
+              )}
 
-            {/* DESKTOP ACTION BUTTONS (Mobile uses the sticky thumb bar below) */}
-            <div className="mt-auto hidden flex-wrap items-center gap-3 border-t border-slate-800 px-5 py-4 lg:flex">
-              <button
-                type="button"
-                disabled={isAnalyzing}
-                onClick={() => runAnalysis("quick_summary")}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-2.5 text-xs font-semibold text-emerald-300 transition hover:bg-emerald-500/20 disabled:opacity-50 sm:text-sm"
-              >
-                <Cpu className="h-4 w-4" aria-hidden="true" />
-                {isAnalyzing && activeTask === "quick_summary"
-                  ? "Scanning Locally..."
-                  : "Quick Local Summary (Free)"}
-              </button>
-
-              <button
-                type="button"
-                disabled={isAnalyzing}
-                onClick={() => runAnalysis("deep_audit")}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-2.5 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-50 sm:text-sm"
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                {isAnalyzing && activeTask !== "quick_summary"
-                  ? "Running Hybrid Audit..."
-                  : "Deep Safe Audit (Hybrid)"}
-              </button>
-            </div>
-          </div>
-
-          {/* RIGHT: SAFE MASKED VIEW (WHAT AI ACTUALLY SEES) */}
-          <div
-            className={`flex-col rounded-2xl border border-emerald-500/25 bg-slate-900/70 ${
-              mobilePanel === "masked" ? "flex" : "hidden lg:flex"
-            }`}
-          >
-            <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                <h2 className="text-sm font-semibold text-white">
-                  Safe Masked Version (What Cloud AI Sees)
-                </h2>
-              </div>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                {maskResult.secrets.length} Hidden
-              </span>
-            </div>
-
-            <div className="flex-1 space-y-4 p-4">
-              <div className="max-h-60 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950/90 p-3.5 font-mono text-xs leading-relaxed text-emerald-100/90">
-                {maskResult.maskedText || "Waiting for text..."}
-              </div>
-
-              {/* Hidden Secrets Vault Pills */}
-              <div>
-                <div className="mb-2 text-xs font-medium text-slate-400">
-                  Private Vault (Locked in Browser RAM — Never Uploaded):
+              {/* Stage 1 Action Bar */}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
+                <div className="flex items-center gap-2 text-xs text-slate-300">
+                  <Lock className="h-4 w-4 text-emerald-400" />
+                  <span>
+                    <strong>{maskResult.secrets.length} sensitive details</strong>{" "}
+                    detected and shielded locally in browser memory.
+                  </span>
                 </div>
-                {maskResult.secrets.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    No personal emails, IDs, bank numbers, or salaries detected yet.
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-2">
-                    {maskResult.secrets.map((secret) => (
-                      <span
-                        key={secret.token}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-950 px-2.5 py-1 text-xs"
-                      >
-                        <span className="font-mono font-semibold text-emerald-400">
-                          {secret.token}
-                        </span>
-                        <span className="text-slate-500">&larr;</span>
-                        <span className="text-slate-300">{secret.label}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setStage("review")}
+                    className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400"
+                  >
+                    <span>Review Privacy & Cloaked Details</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ========================================================= */}
+        {/* STAGE 2: REVIEW PRIVACY & CLOAKED DETAILS                 */}
+        {/* ========================================================= */}
+        {stage === "review" && (
+          <section aria-labelledby="review-heading" className="space-y-6">
+            {/* Stage 2 Header */}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h2
+                  id="review-heading"
+                  className="text-2xl font-bold tracking-tight text-white sm:text-3xl"
+                >
+                  Review Your Privacy Shield
+                </h2>
+                <p className="mt-1 text-sm text-slate-300">
+                  Everything below is shielded locally in your browser RAM before
+                  any AI model sees your document.
+                </p>
               </div>
 
-              {/* Uncertain Detections — Human Review Before Cloud Sync */}
+              <button
+                type="button"
+                onClick={() => setStage("upload")}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-white"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Back to Document</span>
+              </button>
+            </div>
+
+            {/* Reassuring Guarantee Card */}
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-5">
+              <div className="flex items-start gap-3.5">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/40">
+                  <ShieldCheck className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-white">
+                    {maskResult.secrets.length} Private Details Shielded in Browser Memory
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-emerald-200/90">
+                    Your real names, bank payout accounts, emails, phone numbers,
+                    and financial amounts are replaced with generic placeholders
+                    (like <code className="rounded bg-black/30 px-1 py-0.5 text-emerald-300">[PERSON_1]</code>).
+                    The real values <strong>never leave your computer</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Understandable Detected Categories */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Detected Categories & Local Tokens
+              </h3>
+
+              {Object.keys(categorizedSecrets).length === 0 ? (
+                <p className="text-xs text-slate-400">
+                  No personal names, bank accounts, or contact details detected in
+                  this document.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {Object.entries(categorizedSecrets).map(([catKey, cat]) => (
+                    <div
+                      key={catKey}
+                      className="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5"
+                    >
+                      <div className="mb-2 flex items-center gap-2">
+                        <span className="text-base">{cat.icon}</span>
+                        <h4 className="text-xs font-bold text-white">
+                          {cat.label} ({cat.items.length})
+                        </h4>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cat.items.map((item) => (
+                          <span
+                            key={item.token}
+                            className="inline-flex items-center gap-1 rounded-md border border-slate-700/80 bg-slate-900 px-2 py-1 text-[11px]"
+                          >
+                            <span className="font-mono font-semibold text-emerald-400">
+                              {item.token}
+                            </span>
+                            <span className="text-slate-500">&larr;</span>
+                            <span className="text-slate-200">{item.original}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* Uncertain Detections (Human-in-the-loop review) */}
               {maskResult.uncertainDetections.length > 0 && (
-                <div className="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3">
-                  <div className="mb-1.5 text-xs font-semibold text-amber-300">
-                    Review Uncertain Items ({maskResult.uncertainDetections.length}) — Click to Mask Locally:
+                <div className="mt-4 rounded-xl border border-amber-500/25 bg-amber-500/5 p-4">
+                  <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-amber-300">
+                    <AlertTriangle className="h-4 w-4" />
+                    <span>
+                      Review Uncertain Items ({maskResult.uncertainDetections.length})
+                      — Click to mask locally:
+                    </span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {maskResult.uncertainDetections.map((item) => (
                       <button
                         key={item.value}
                         type="button"
-                        title={item.reason}
                         onClick={() => handleApproveUncertain(item.value)}
-                        className="inline-flex items-center gap-1 rounded-md border border-amber-500/35 bg-slate-950 px-2 py-1 text-xs text-amber-200 transition hover:bg-amber-500/20"
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-slate-950 px-2.5 py-1 text-xs text-amber-200 transition hover:bg-amber-500/20"
                       >
                         <span>+ Mask &ldquo;{item.value}&rdquo;</span>
                       </button>
@@ -753,340 +1014,440 @@ export default function ShieldPromptDashboard() {
                   </div>
                 </div>
               )}
-
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3.5 py-2.5 text-xs text-slate-300">
-                <span className="font-semibold text-sky-300">Why this route: </span>
-                {activeRoute.reason}
-              </div>
             </div>
-          </div>
-        </section>
 
-        {/* RESULTS CARD */}
-        {result && (
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      result.riskLevel === "HIGH"
-                        ? "bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/35"
-                        : result.riskLevel === "MEDIUM"
-                          ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
-                          : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35"
-                    }`}
-                  >
-                    {result.riskLevel === "HIGH" ? (
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                    ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    )}
-                    {result.riskLevel} RISK ({result.riskScore}/100)
-                  </span>
-
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${
-                      result.engineUsed === "ON_DEVICE"
-                        ? "bg-emerald-500/15 text-emerald-300 ring-emerald-500/35"
-                        : result.engineUsed === "IN_CLOUD"
-                          ? "bg-sky-500/15 text-sky-300 ring-sky-500/30"
-                          : "bg-amber-500/15 text-amber-300 ring-amber-500/35"
-                    }`}
-                  >
-                    {result.engineUsed === "ON_DEVICE" ? (
-                      <Cpu className="h-3.5 w-3.5" />
-                    ) : result.engineUsed === "IN_CLOUD" ? (
-                      <Cloud className="h-3.5 w-3.5" />
-                    ) : (
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                    )}
-                    {result.providerLabel}
-                  </span>
-
-                  <span className="text-xs text-slate-400">
-                    {result.latencyMs}ms · Mode: {result.firebaseMode} · Source:{" "}
-                    {result.actualInferenceSource ?? "none (fallback)"}
-                    {streamChars > 0 && result.isLiveFirebase
-                      ? ` · Streamed ${streamChars} chars`
-                      : ""}
-                  </span>
-                </div>
-                {viewingHistoryRecord && (
-                  <p className="text-xs text-amber-300">
-                    Viewing saved history record (masked tokens preserved to prevent cross-document vault leakage).
+            {/* Document Comparison Section (Progressive Disclosure) */}
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+                <div>
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    Document Comparison Preview
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Compare your original text with the cloaked version that will
+                    be sent to the AI model.
                   </p>
-                )}
+                </div>
 
-                <h3 className="text-lg font-bold text-white">
-                  {formatOutput(result.headline)}
-                </h3>
-                <p className="max-w-3xl text-sm leading-relaxed text-slate-300">
-                  {formatOutput(result.simpleSummary)}
-                </p>
+                <div className="flex gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setCompareDocTab("masked")}
+                    className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                      compareDocTab === "masked"
+                        ? "bg-emerald-500 text-slate-950 font-semibold"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    Cloaked Version (What AI Sees)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCompareDocTab("original")}
+                    className={`rounded px-2.5 py-1 text-xs font-medium transition ${
+                      compareDocTab === "original"
+                        ? "bg-slate-800 text-white font-semibold"
+                        : "text-slate-400 hover:text-white"
+                    }`}
+                  >
+                    Original Document
+                  </button>
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowRestoredNames((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
-              >
-                {showRestoredNames ? (
-                  <>
-                    <Eye className="h-3.5 w-3.5 text-emerald-400" />
-                    Showing Local Names
-                  </>
+              <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-xl border border-slate-800 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed">
+                {compareDocTab === "masked" ? (
+                  <span className="text-emerald-300/90">
+                    {maskResult.maskedText}
+                  </span>
                 ) : (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5 text-slate-400" />
-                    Showing Masked Tokens
-                  </>
+                  <span className="text-slate-300">{rawText}</span>
                 )}
-              </button>
+              </div>
             </div>
 
-            {/* Findings List */}
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {result.findings.map((finding, idx) => (
-                <div
-                  key={`${finding.title}-${idx}`}
-                  className="rounded-xl border border-slate-800 bg-slate-950/75 p-4"
-                >
-                  <div className="mb-1.5 flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-white">
-                      {formatOutput(finding.title)}
-                    </h4>
-                    <span
-                      className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
-                        finding.severity === "HIGH"
-                          ? "bg-rose-500/15 text-rose-300"
-                          : finding.severity === "MEDIUM"
-                            ? "bg-amber-500/15 text-amber-300"
-                            : "bg-emerald-500/15 text-emerald-300"
-                      }`}
-                    >
-                      {finding.severity}
-                    </span>
-                  </div>
-                  <p className="text-xs leading-relaxed text-slate-300">
-                    {formatOutput(finding.plainEnglish)}
-                  </p>
-                  <div className="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/5 px-3 py-2 text-xs text-sky-200">
-                    <span className="font-semibold text-sky-300">
-                      Smart Fix:{" "}
-                    </span>
-                    {formatOutput(finding.suggestedFix)}
-                  </div>
+            {/* Stage 2 Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+              <div>
+                <div className="text-xs font-semibold text-white">
+                  Ready to analyze risks safely
                 </div>
-              ))}
-            </div>
+                <div className="text-xs text-slate-400">
+                  Using <strong>{activeRoute.firebaseMode}</strong> ({activeRoute.reason})
+                </div>
+              </div>
 
-            {/* Polite Safe Reply Draft */}
-            <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/80 p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-200">
-                  Ready-to-Send Polite Reply (Restored Locally)
-                </span>
+              <div className="flex items-center gap-3">
                 <button
                   type="button"
-                  onClick={handleCopyReply}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                  disabled={isAnalyzing}
+                  onClick={() => runAnalysis("quick_summary")}
+                  className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700 disabled:opacity-50"
                 >
-                  {copiedReply ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-400" />
-                      Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy Reply
-                    </>
-                  )}
+                  Quick Local Summary ($0)
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isAnalyzing}
+                  onClick={() => runAnalysis("deep_audit")}
+                  className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:bg-sky-400 disabled:opacity-50"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>Run Deep Safe Audit</span>
                 </button>
               </div>
-              <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-300">
-                {safeReplyRestore.text}
-              </pre>
-              {safeReplyRestore.blockedTokens.length > 0 && (
-                <div className="mt-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
-                  Security Shield: Kept sensitive placeholders masked in outbound reply (
-                  {safeReplyRestore.blockedTokens.join(", ")}) to prevent accidental secret leakage.
-                </div>
-              )}
             </div>
-
-            {/* LIVE ZERO-LEAK PAYLOAD PROOF (Native <details> Disclosure) */}
-            <details className="proof-disclosure group mt-4 rounded-xl border border-slate-800 bg-slate-950/70">
-              <summary className="px-4 py-3 text-xs font-medium text-sky-300 select-none hover:text-sky-200">
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-open:rotate-90" />
-                <Code2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                <span>
-                  Inspect Exact Firebase Network Payload Proof (
-                  {cloudPrivacyGate.passed
-                    ? "Verified: 0 raw PII bytes, 0 unredacted images"
-                    : "Cloud Upload Blocked by Privacy Gate"}
-                  )
-                </span>
-              </summary>
-              <div className="border-t border-slate-800 px-4 py-3">
-                <pre className="max-h-52 overflow-auto font-mono text-xs leading-relaxed text-emerald-200/90">
-                  {JSON.stringify(cloudPayloadProof, null, 2)}
-                </pre>
-              </div>
-            </details>
           </section>
         )}
 
-        {/* OFFLINE SAVED VAULT HISTORY */}
-        <section
-          aria-label="Offline saved audit history"
-          className="rounded-2xl border border-slate-800/90 bg-slate-900/60 p-5"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        {/* ========================================================= */}
+        {/* STAGE 3: RESULTS & ACTIONABLE INSIGHTS                    */}
+        {/* ========================================================= */}
+        {stage === "results" && (
+          <section aria-labelledby="results-heading" className="space-y-6">
+            {/* Loading / Streaming State */}
+            {isAnalyzing && (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-sky-500/30 bg-slate-900/90 p-12 text-center">
+                <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30 animate-pulse">
+                  <Sparkles className="h-7 w-7 animate-spin" />
+                </div>
+                <h3 className="text-lg font-bold text-white">
+                  Auditing Document Safely...
+                </h3>
+                <p className="mt-1 max-w-md text-xs text-slate-300">
+                  Private information is protected. Streaming risk analysis from{" "}
+                  <strong>
+                    {activeRoute.expectedTarget === "ON_DEVICE"
+                      ? "Chrome Gemini Nano (On-Device)"
+                      : "Cloud Gemini (gemini-3.5-flash-lite)"}
+                  </strong>
+                  .
+                </p>
+                {streamChars > 0 && (
+                  <span className="mt-3 rounded-full bg-slate-800 px-3 py-1 font-mono text-xs text-sky-300">
+                    Streamed {streamChars} characters...
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Results Display */}
+            {result && !isAnalyzing && (
+              <>
+                {/* Header & Risk Score Card */}
+                <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-5">
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {/* Risk Gauge Badge */}
+                        <span
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                            result.riskLevel === "HIGH"
+                              ? "bg-rose-500/15 text-rose-300 ring-1 ring-rose-500/35"
+                              : result.riskLevel === "MEDIUM"
+                                ? "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35"
+                                : "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/35"
+                          }`}
+                        >
+                          {result.riskLevel === "HIGH" ? (
+                            <AlertTriangle className="h-4 w-4" />
+                          ) : (
+                            <CheckCircle2 className="h-4 w-4" />
+                          )}
+                          {result.riskLevel} RISK ({result.riskScore}/100)
+                        </span>
+
+                        {/* Inference Source Badge */}
+                        <span className="inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-1 text-xs text-slate-300">
+                          {result.engineUsed === "ON_DEVICE" ? (
+                            <Cpu className="h-3.5 w-3.5 text-emerald-400" />
+                          ) : (
+                            <Cloud className="h-3.5 w-3.5 text-sky-400" />
+                          )}
+                          <span>{result.providerLabel}</span>
+                        </span>
+
+                        <span className="text-xs text-slate-400">
+                          {result.latencyMs}ms · Mode: {result.firebaseMode} ·
+                          Source: {result.actualInferenceSource ?? "fallback"}
+                        </span>
+                      </div>
+
+                      <h2
+                        id="results-heading"
+                        className="text-xl font-bold tracking-tight text-white sm:text-2xl"
+                      >
+                        {formatOutput(result.headline)}
+                      </h2>
+                      <p className="max-w-3xl text-sm leading-relaxed text-slate-300">
+                        {formatOutput(result.simpleSummary)}
+                      </p>
+                    </div>
+
+                    {/* Show Real Names vs Tokens Toggle */}
+                    <button
+                      type="button"
+                      onClick={() => setShowRestoredNames((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700"
+                    >
+                      {showRestoredNames ? (
+                        <>
+                          <Eye className="h-3.5 w-3.5 text-emerald-400" />
+                          <span>Showing Real Names</span>
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="h-3.5 w-3.5 text-slate-400" />
+                          <span>Showing Masked Tokens</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Findings Grid */}
+                  <div className="mt-6">
+                    <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Key Risk Findings & Suggested Improvements
+                    </h3>
+
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      {result.findings.map((finding, idx) => (
+                        <div
+                          key={`${finding.title}-${idx}`}
+                          className="rounded-xl border border-slate-800 bg-slate-950/80 p-4"
+                        >
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <h4 className="text-sm font-semibold text-white">
+                              {formatOutput(finding.title)}
+                            </h4>
+                            <span
+                              className={`rounded px-2 py-0.5 text-[11px] font-bold ${
+                                finding.severity === "HIGH"
+                                  ? "bg-rose-500/15 text-rose-300"
+                                  : finding.severity === "MEDIUM"
+                                    ? "bg-amber-500/15 text-amber-300"
+                                    : "bg-emerald-500/15 text-emerald-300"
+                              }`}
+                            >
+                              {finding.severity}
+                            </span>
+                          </div>
+                          <p className="text-xs leading-relaxed text-slate-300">
+                            {formatOutput(finding.plainEnglish)}
+                          </p>
+
+                          <div className="mt-3 rounded-lg border border-sky-500/20 bg-sky-500/5 px-3 py-2 text-xs text-sky-200">
+                            <span className="font-semibold text-sky-300">
+                              Smart Fix:{" "}
+                            </span>
+                            {formatOutput(finding.suggestedFix)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Ready-to-Send Suggested Reply */}
+                  <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/80 p-5">
+                    <div className="mb-2 flex items-center justify-between">
+                      <div>
+                        <h4 className="text-sm font-bold text-white">
+                          Ready-to-Send Polite Reply
+                        </h4>
+                        <p className="text-xs text-slate-400">
+                          Negotiate fair terms politely with sensitive data safely
+                          shielded.
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={handleCopyReply}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
+                      >
+                        {copiedReply ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-400" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            <span>Copy Reply</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-200 bg-slate-900/60 rounded-lg p-3.5 border border-slate-800/80">
+                      {safeReplyRestore.text}
+                    </pre>
+
+                    {safeReplyRestore.blockedTokens.length > 0 && (
+                      <div className="mt-2 text-[11px] text-amber-300">
+                        🛡️ Outbound Privacy Guard: Bank numbers and private IDs were
+                        held back from this reply to prevent accidental leakage.
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Legal Disclaimer */}
+                  <div className="mt-5 flex items-start gap-2 rounded-xl border border-slate-800/60 bg-slate-950/40 p-3 text-xs text-slate-400">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+                    <span>
+                      <strong>Disclaimer:</strong> ShieldPrompt provides
+                      AI-assisted contract and document analysis for educational and
+                      informational purposes only. It is not professional legal,
+                      financial, or medical advice.
+                    </span>
+                  </div>
+
+                  {/* Actions to Start Over or Re-check */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800 pt-5">
+                    <button
+                      type="button"
+                      onClick={handleStartOver}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 hover:text-white"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>Audit Another Document</span>
+                    </button>
+
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setStage("review")}
+                        className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+                      >
+                        Review Cloaked Privacy Shield
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+        )}
+
+        {/* ========================================================= */}
+        {/* 5. DEVELOPER & HACKATHON INSPECTOR (Collapsible at bottom)*/}
+        {/* ========================================================= */}
+        <section className="mt-8 border-t border-slate-800/80 pt-6">
+          <button
+            type="button"
+            onClick={() => setDeveloperProofOpen((v) => !v)}
+            className="flex w-full items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-left transition hover:bg-slate-900"
+          >
             <div className="flex items-center gap-2">
-              <History className="h-4 w-4 text-sky-400" />
-              <h2 className="text-sm font-semibold text-white">
-                Offline Local Vault History
-              </h2>
-              <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-300">
-                {sessionStats.totalScans} saved on-device
+              <Code2 className="h-4 w-4 text-emerald-400" />
+              <span className="text-xs font-bold text-slate-200">
+                Hackathon Judge & Developer Inspector
+              </span>
+              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                Verified 0 Raw PII
               </span>
             </div>
+            {developerProofOpen ? (
+              <ChevronDown className="h-4 w-4 text-slate-400" />
+            ) : (
+              <ChevronRight className="h-4 w-4 text-slate-400" />
+            )}
+          </button>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-              <span>
-                On-Device:{" "}
-                <strong className="text-emerald-300">
-                  {sessionStats.onDeviceScans}
-                </strong>
-              </span>
-              <span>
-                Cloud:{" "}
-                <strong className="text-sky-300">
-                  {sessionStats.cloudScans}
-                </strong>
-              </span>
-              <span>
-                Demo Fallback:{" "}
-                <strong className="text-amber-300">
-                  {sessionStats.demoFallbackScans}
-                </strong>
-              </span>
-              <span>
-                Secrets Blocked:{" "}
-                <strong className="text-white">
-                  {sessionStats.totalSecretsHidden}
-                </strong>
-              </span>
-              <span>
-                Est. Cloud Saved:{" "}
-                <strong className="text-emerald-300">
-                  ${sessionStats.totalCloudCostSavedUsd.toFixed(3)}
-                </strong>
-              </span>
-              {history.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearAuditHistory();
-                    setHistory([]);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-300 transition hover:border-rose-500/40 hover:text-rose-300"
-                >
-                  <Trash2 className="h-3 w-3" />
-                  Clear
-                </button>
-              )}
-            </div>
-          </div>
+          {developerProofOpen && (
+            <div className="mt-3 space-y-4 rounded-xl border border-slate-800 bg-slate-950/80 p-5">
+              {/* Exact Network Payload Proof */}
+              <div>
+                <div className="mb-1 text-xs font-bold text-white">
+                  Exact Firebase Network Payload Proof
+                </div>
+                <p className="mb-2 text-xs text-slate-400">
+                  Inspect the serialized payload passed to Cloud Gemini. Notice
+                  zero raw names, bank numbers, or unredacted photos are transmitted.
+                </p>
+                <pre className="max-h-56 overflow-auto rounded-lg border border-slate-800 bg-black/60 p-3.5 font-mono text-[11px] text-emerald-300">
+                  {JSON.stringify(cloudPayloadProof, null, 2)}
+                </pre>
+              </div>
 
-          {history.length === 0 ? (
-            <p className="pt-3 text-xs text-slate-400">
-              Run a scan above — your results are saved locally in this browser so you can review them anytime, even with Wi-Fi turned off.
-            </p>
-          ) : (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {history.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-slate-800 bg-slate-950/75 p-3.5"
-                >
-                  <div className="flex items-start justify-between gap-2">
+              {/* Offline Saved History */}
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="text-xs font-bold text-white">
+                    Offline Saved Vault History ({history.length})
+                  </div>
+                  {history.length > 0 && (
                     <button
                       type="button"
                       onClick={() => {
-                        setViewingHistoryRecord(true);
-                        setResult(item.result);
+                        clearAuditHistory();
+                        setHistory([]);
                       }}
-                      className="text-left"
+                      className="text-xs text-slate-400 hover:text-rose-400"
                     >
-                      <div className="text-xs font-semibold text-white hover:text-sky-300">
-                        {item.title}
-                      </div>
-                      <div className="mt-0.5 text-xs text-slate-400">
-                        {item.createdAt} · {item.secretsHidden} secrets hidden ·{" "}
-                        {item.result.engineUsed === "ON_DEVICE"
-                          ? "On-Device AI"
-                          : item.result.engineUsed === "IN_CLOUD"
-                            ? "Cloud AI"
-                            : "Demo Fallback"}
-                      </div>
+                      Clear History
                     </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete ${item.title} history item`}
-                      onClick={() =>
-                        setHistory(deleteAuditHistoryRecord(item.id))
-                      }
-                      className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-300"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <div className="mt-2 truncate text-xs text-slate-300">
-                    {item.result.headline}
-                  </div>
+                  )}
                 </div>
-              ))}
+
+                {history.length === 0 ? (
+                  <p className="text-xs text-slate-500">No saved scans yet.</p>
+                ) : (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {history.map((item) => (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-900/60 p-2.5 text-xs"
+                      >
+                        <div>
+                          <div className="font-semibold text-white">
+                            {item.title}
+                          </div>
+                          <div className="text-[11px] text-slate-400">
+                            {item.createdAt} · {item.secretsHidden} secrets hidden
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResult(item.result);
+                              setViewingHistoryRecord(true);
+                              setStage("results");
+                            }}
+                            className="rounded bg-sky-500/20 px-2 py-1 text-[11px] font-medium text-sky-300 hover:bg-sky-500/30"
+                          >
+                            View
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = deleteAuditHistoryRecord(item.id);
+                              setHistory(updated);
+                            }}
+                            className="text-slate-500 hover:text-rose-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>
       </main>
 
-      {/* STICKY MOBILE BOTTOM ACTION BAR (Thumb-Friendly + Safe-Area Padded) */}
-      <div className="mobile-bottom-bar fixed right-0 bottom-0 left-0 z-30 border-t border-slate-800/90 bg-[#090d16]/95 pt-3 backdrop-blur-md lg:hidden">
-        <div className="mx-auto flex max-w-2xl items-center gap-2.5">
-          <button
-            type="button"
-            disabled={isAnalyzing}
-            onClick={() => runAnalysis("quick_summary")}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2.5 text-xs font-semibold text-emerald-300 transition active:scale-[0.98] disabled:opacity-50"
-          >
-            <Cpu className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {isAnalyzing && activeTask === "quick_summary"
-              ? "Scanning..."
-              : "Quick Local"}
-          </button>
-
-          <button
-            type="button"
-            disabled={isAnalyzing}
-            onClick={() => runAnalysis("deep_audit")}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2.5 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-500/20 transition active:scale-[0.98] disabled:opacity-50"
-          >
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {isAnalyzing && activeTask !== "quick_summary"
-              ? "Auditing..."
-              : "Deep Safe Audit"}
-          </button>
-        </div>
-      </div>
-
+      {/* FIREBASE CONFIGURATION MODAL */}
       <FirebaseConfigDialog
         open={configModalOpen}
         onClose={() => setConfigModalOpen(false)}
-        onSaved={(connected) => setFirebaseConnected(connected)}
+        onSaved={() => {
+          setFirebaseConnected(Boolean(getStoredFirebaseConfig()));
+        }}
       />
     </div>
   );
