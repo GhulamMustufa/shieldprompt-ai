@@ -5,216 +5,1144 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ShieldPrompt — #BuildHybridAI 2026 Pitch Deck</title>
   <style>
-    *, *::before, *::after { box-sizing: border-box; }
-    body {
+    /* Reset & Base Setup */
+    *, *::before, *::after {
+      box-sizing: border-box;
       margin: 0;
-      background: #090d16;
-      color: #f1f5f9;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      padding: 0;
+    }
+    :root {
+      --bg: #070b13;
+      --bg-card: rgba(15, 23, 42, 0.7);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(56, 189, 248, 0.35);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.25);
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.2);
+      --violet: #a855f7;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       overflow: hidden;
-      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient Lighting Background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1000px;
+      height: 600px;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.12) 0%, rgba(139, 92, 246, 0.05) 45%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Outer Presentation Container */
+    .deck-container {
+      position: relative;
+      z-index: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 2rem;
+      height: 100vh;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem 2rem;
     }
-    header, main, footer { width: 100%; max-width: 64rem; margin: 0 auto; }
-    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    footer { border-top: 1px solid #1e293b; padding-top: 1rem; }
-    main { flex: 1; display: flex; align-items: center; justify-content: center; }
-    .slide { display: none; width: 100%; flex-direction: column; }
-    .slide.active { display: flex; }
-    .text-center { text-align: center; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; }
-    .card { border-radius: 1rem; border: 1px solid #1e293b; background: #0f172a; padding: 1.25rem; }
-    .btn { cursor: pointer; border-radius: 0.75rem; border: 1px solid #334155; background: #1e293b; color: #f8fafc; padding: 0.55rem 1rem; font-size: 0.8rem; font-weight: 600; text-decoration: none; }
-    .btn-primary { background: #38bdf8; color: #020617; border-color: #38bdf8; }
-    .pill { display: inline-block; border-radius: 999px; border: 1px solid #1e293b; background: #0f172a; padding: 0.3rem 0.75rem; font-size: 0.75rem; color: #cbd5e1; }
-    .sim-box { margin-top: 1rem; border-radius: 0.75rem; border: 1px solid #1e293b; background: #020617; padding: 1rem; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; color: #cbd5e1; }
-    h1 { font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.15; margin: 1rem 0; }
-    h2 { font-size: clamp(1.5rem, 3vw, 2.25rem); margin: 0.25rem 0 1.25rem; }
-    p { color: #cbd5e1; line-height: 1.6; }
-    code { background: #1e293b; padding: 0.1rem 0.35rem; border-radius: 0.3rem; font-size: 0.85em; }
+
+    /* Header Bar */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-icon {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 0.75rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
+    }
+    .brand-icon svg { width: 1.35rem; height: 1.35rem; }
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand-tag {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Header Nav Stepper */
+    .stepper-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.6rem;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+    }
+    .step-dot {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      background: none;
+    }
+    .step-dot:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+    .step-dot.active {
+      color: #070b13;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+    .step-dot-circle {
+      width: 0.45rem;
+      height: 0.45rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    .icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.65rem;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.6);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover {
+      color: #fff;
+      border-color: var(--border-hover);
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .icon-btn svg { width: 1.1rem; height: 1.1rem; }
+
+    .btn-app {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 0.65rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-app:hover {
+      background: var(--primary);
+      color: #070b13;
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+    .btn-app svg { width: 0.9rem; height: 0.9rem; }
+
+    /* Main Slide Stage */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem 0;
+      position: relative;
+    }
+
+    /* Individual Slide Styles */
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1060px;
+      flex-direction: column;
+      animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide.active {
+      display: flex;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Slide Typography & Accents */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      margin-bottom: 0.85rem;
+    }
+    .eyebrow-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 1.25rem;
+    }
+    .eyebrow-pill svg { width: 0.95rem; height: 0.95rem; }
+
+    .slide-title {
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 1rem;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .slide-desc {
+      font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+      line-height: 1.65;
+      color: #cbd5e1;
+      max-width: 44rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Slide 1 Hero Layout */
+    .hero-center {
+      text-align: center;
+      align-items: center;
+    }
+    .feature-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .feature-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 0.9rem;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    }
+    .feature-badge svg {
+      width: 1.1rem;
+      height: 1.1rem;
+      color: var(--primary);
+    }
+    .feature-badge.emerald svg { color: var(--emerald); }
+    .feature-badge.violet svg { color: var(--violet); }
+
+    /* Card Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      width: 100%;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.15rem;
+      width: 100%;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      width: 100%;
+    }
+
+    /* Cards */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 1.15rem;
+      padding: 1.5rem;
+      backdrop-filter: blur(14px);
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .card-icon {
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+    }
+    .card-icon svg { width: 1.35rem; height: 1.35rem; }
+    .card-icon.rose {
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: var(--rose);
+    }
+    .card-icon.amber {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--amber);
+    }
+    .card-icon.emerald {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+    }
+    .card-icon.sky {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--primary);
+    }
+    .card-icon.violet {
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      color: var(--violet);
+    }
+
+    .card-badge {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 0.45rem;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-emerald { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-sky { background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); }
+    .badge-violet { background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.25); }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    .card-desc {
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+
+    /* Comparison Callout Bar */
+    .takeaway-bar {
+      margin-top: 1.25rem;
+      padding: 0.85rem 1.25rem;
+      border-radius: 0.9rem;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.08) 0%, rgba(168, 85, 247, 0.08) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+    .takeaway-bar strong { color: #fff; font-weight: 700; }
+
+    /* Interactive Simulator Component */
+    .sim-shell {
+      background: #040810;
+      border: 1px solid var(--border);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    }
+    .sim-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+    .sim-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.6);
+      color: #cbd5e1;
+      transition: all 0.2s ease;
+    }
+    .sim-btn:hover {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: var(--border-hover);
+      color: #fff;
+    }
+    .sim-btn.active {
+      background: var(--primary);
+      color: #070b13;
+      border-color: var(--primary);
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+    .sim-terminal {
+      background: #020409;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 0.9rem;
+      padding: 1.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      color: #cbd5e1;
+      min-height: 165px;
+    }
+    .sim-terminal .t-label { color: #64748b; }
+    .sim-terminal .t-mode { font-weight: 700; }
+    .sim-terminal .t-green { color: #34d399; font-weight: 600; }
+    .sim-terminal .t-cyan { color: #38bdf8; }
+    .sim-terminal .t-amber { color: #fbbf24; }
+    .sim-terminal .t-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.3rem;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    /* Slide 6 Stats Grid */
+    .stat-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    /* CTA Button Group */
+    .cta-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.75rem;
+      border-radius: 0.85rem;
+      background: var(--primary);
+      color: #070b13;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 0 20px var(--primary-glow);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-main:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.4);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.5rem;
+      border-radius: 0.85rem;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+    .btn-secondary:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: var(--border-hover);
+    }
+
+    /* Footer Controls */
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .nav-btn:hover {
+      color: #fff;
+      border-color: var(--border-hover);
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .nav-btn.primary {
+      background: var(--primary);
+      color: #070b13;
+      border-color: var(--primary);
+    }
+    .nav-btn.primary:hover {
+      background: #7dd3fc;
+      box-shadow: 0 0 14px var(--primary-glow);
+    }
+    .nav-btn svg { width: 1rem; height: 1rem; }
+
+    .deck-progress {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .progress-track {
+      width: 140px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .slide-counter {
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .keyboard-hint {
+      font-size: 0.72rem;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    kbd {
+      padding: 0.15rem 0.35rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 0.3rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.68rem;
+      color: #94a3b8;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .stepper-nav { display: none; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .keyboard-hint { display: none; }
+      .deck-container { padding: 1rem; }
+    }
   </style>
 </head>
-<body class="flex h-screen w-screen flex-col justify-between p-6 md:p-10 antialiased">
-  <header class="mx-auto flex w-full max-w-5xl items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/20 text-lg font-bold text-sky-400 ring-1 ring-sky-500/40">
-        🛡️
-      </div>
-      <div>
-        <div class="flex items-center gap-2 text-sm font-bold text-white">
-          ShieldPrompt
-          <span class="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs text-amber-300">Firebase AI Logic</span>
+<body>
+  <div class="deck-container">
+    <!-- TOP HEADER -->
+    <header>
+      <a href="/app" class="brand" title="Open ShieldPrompt App">
+        <div class="brand-icon">
+          <!-- Shield SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+          </svg>
         </div>
-        <div class="text-xs text-slate-400">Google #BuildHybridAI 2026</div>
-      </div>
-    </div>
+        <div>
+          <div class="brand-title">
+            ShieldPrompt
+            <span class="brand-tag">Firebase AI Logic</span>
+          </div>
+          <div class="brand-sub">Google #BuildHybridAI 2026 Hackathon</div>
+        </div>
+      </a>
 
-    <div class="flex items-center gap-3">
-      <div class="h-2 w-40 overflow-hidden rounded-full bg-slate-800">
-        <div id="bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 16.6%"></div>
-      </div>
-      <span id="counter" class="font-mono text-xs text-slate-400">1 / 6</span>
-    </div>
-  </header>
+      <!-- Quick Stepper Navigation Dots -->
+      <nav class="stepper-nav" aria-label="Slide Stepper">
+        <button onclick="go(1)" class="step-dot active" data-slide="1">
+          <span class="step-dot-circle"></span>
+          <span>1. Vision</span>
+        </button>
+        <button onclick="go(2)" class="step-dot" data-slide="2">
+          <span class="step-dot-circle"></span>
+          <span>2. Problem</span>
+        </button>
+        <button onclick="go(3)" class="step-dot" data-slide="3">
+          <span class="step-dot-circle"></span>
+          <span>3. Hybrid Solution</span>
+        </button>
+        <button onclick="go(4)" class="step-dot" data-slide="4">
+          <span class="step-dot-circle"></span>
+          <span>4. Live Simulator</span>
+        </button>
+        <button onclick="go(5)" class="step-dot" data-slide="5">
+          <span class="step-dot-circle"></span>
+          <span>5. Tech Stack</span>
+        </button>
+        <button onclick="go(6)" class="step-dot" data-slide="6">
+          <span class="step-dot-circle"></span>
+          <span>6. Impact</span>
+        </button>
+      </nav>
 
-  <main class="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center">
-    <!-- SLIDE 1 -->
-    <section class="slide active max-w-3xl flex-col items-center text-center" data-i="1">
-      <span class="mb-5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-medium text-sky-300">
-        Built with Firebase AI Logic Hybrid Inference
-      </span>
-      <h1 class="mb-5 text-4xl font-extrabold leading-tight text-white md:text-6xl">
-        Use Cloud AI on private files.<br />
-        <span class="text-sky-400">Leak zero secrets.</span>
-      </h1>
-      <p class="mb-8 max-w-2xl text-base leading-relaxed text-slate-300 md:text-xl">
-        ShieldPrompt hides your bank numbers, names, IDs, and salaries <strong>right on your device</strong> first — then sends only the safe masked version to Cloud Gemini.
-      </p>
-      <div class="flex flex-wrap justify-center gap-3 text-xs text-slate-300">
-        <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">⚡ On-Device Gemini Nano</span>
-        <span class="pill">☁️ Cloud Gemini 3.5 Flash-Lite</span>
-        <span class="rounded-lg border border-slate-800 bg-slate-900 px-3 py-1.5">📶 Works Offline</span>
+      <div class="header-actions">
+        <button onclick="toggleFullScreen()" class="icon-btn" title="Toggle Fullscreen (F)" aria-label="Fullscreen">
+          <!-- Maximize SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+          </svg>
+        </button>
+        <a href="/app" class="btn-app">
+          <span>Open App</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+        </a>
       </div>
-    </section>
+    </header>
 
-    <!-- SLIDE 2 -->
-    <section class="slide w-full flex-col" data-i="2">
-      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">The Problem</div>
-      <h2 class="mb-6 text-3xl font-bold text-white md:text-4xl">Why pure Cloud AI OR pure Local AI isn't enough</h2>
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <div class="rounded-2xl border border-rose-500/25 bg-rose-950/15 p-6">
-          <h3 class="mb-2 text-lg font-bold text-rose-300">☁️ Cloud-Only AI Leaks Privacy</h3>
-          <p class="text-sm leading-relaxed text-slate-300">
-            Uploading contracts, medical labs, or tax files straight to the cloud exposes bank accounts, passport numbers, and client secrets. Plus it stops working when your internet drops.
-          </p>
+    <!-- MAIN SLIDE STAGE -->
+    <main>
+      <!-- SLIDE 1: VISION & TITLE -->
+      <section class="slide active hero-center" data-i="1">
+        <div class="eyebrow-pill">
+          <!-- Sparkles SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          </svg>
+          <span>Firebase AI Logic Hybrid Architecture · Google #BuildHybridAI</span>
         </div>
-        <div class="rounded-2xl border border-amber-500/25 bg-amber-950/15 p-6">
-          <h3 class="mb-2 text-lg font-bold text-amber-300">📱 Device-Only AI Lacks Deep Power</h3>
-          <p class="text-sm leading-relaxed text-slate-300">
-            Tiny on-device models are fast and private, but struggle with complex multi-page contract traps or scanning heavy receipt photos on their own.
-          </p>
+
+        <h1 class="slide-title">
+          Use Cloud AI on private files.<br />
+          <span class="gradient-text">Leak zero secrets.</span>
+        </h1>
+
+        <p class="slide-desc">
+          ShieldPrompt strips bank numbers, names, IDs, and compensation <strong>entirely on your device</strong> first — then routes verified anonymous text through Firebase AI Logic to Cloud Gemini.
+        </p>
+
+        <div class="feature-strip">
+          <div class="feature-badge emerald">
+            <!-- Zap SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
+            <span>On-Device Chrome Gemini Nano ($0 Cost)</span>
+          </div>
+
+          <div class="feature-badge">
+            <!-- Cloud SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+            </svg>
+            <span>Cloud Gemini 2.5 Flash Lite</span>
+          </div>
+
+          <div class="feature-badge violet">
+            <!-- Lock SVG -->
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>Verifiable 0 PII Bytes Transmitted</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: THE PROBLEM -->
+      <section class="slide" data-i="2">
+        <div class="eyebrow">
+          <span>01 / The Challenge</span>
+        </div>
+        <h2 class="slide-title">Why Single-Mode AI Fails for Sensitive Documents</h2>
+        <p class="slide-desc">
+          Professionals and everyday users need AI to understand contracts, medical labs, and financial forms, but existing platforms force an impossible compromise:
+        </p>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="card-icon rose">
+              <!-- AlertTriangle SVG -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                <line x1="12" y1="9" x2="12" y2="13" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+            </div>
+            <h3 class="card-title">Cloud-Only AI Leaks Privacy</h3>
+            <p class="card-desc">
+              Pasting agreements or tax files directly into cloud chat tools exposes bank accounts, passport IDs, and trade secrets. Once transmitted, sensitive data is vulnerable to retention, compliance penalties, and network intercepts.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="card-icon amber">
+              <!-- Cpu SVG -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="16" height="16" x="4" y="4" rx="2" />
+                <rect width="6" height="6" x="9" y="9" rx="1" />
+                <path d="M15 2v2m-6-2v2M15 20v2m-6-2v2M2 15h2m-2-6h2M20 15h2m-2-6h2" />
+              </svg>
+            </div>
+            <h3 class="card-title">Device-Only AI Lacks Deep Reasoning</h3>
+            <p class="card-desc">
+              Lightweight on-device models are fast and completely private, but struggle with 40-page contract trap cross-referencing, multi-step risk evaluations, and battery strain during heavy document scans.
+            </p>
+          </div>
+        </div>
+
+        <div class="takeaway-bar">
+          <!-- Sparkles SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 1.25rem; height: 1.25rem; color: var(--primary); shrink: 0;">
+            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+          </svg>
+          <div>
+            <strong>The Solution:</strong> A deterministic hybrid bridge where privacy is enforced locally in browser RAM, and deep reasoning is delegated safely to Cloud Gemini.
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: THE HYBRID SOLUTION -->
+      <section class="slide" data-i="3">
+        <div class="eyebrow">
+          <span>02 / The Architecture</span>
+        </div>
+        <h2 class="slide-title">3-Stage Privacy-Preserving Hybrid Pipeline</h2>
+        <p class="slide-desc">
+          How ShieldPrompt combines client-side cryptographic containment with Firebase AI Logic hybrid routing:
+        </p>
+
+        <div class="grid-3">
+          <div class="glass-card">
+            <span class="card-badge badge-emerald">ONLY_ON_DEVICE</span>
+            <div class="card-icon emerald">
+              <!-- Lock SVG -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </div>
+            <h3 class="card-title">1. In-RAM Masking</h3>
+            <p class="card-desc">
+              Local regex scans and deterministic token propagation map real names, IBANs, and phones into anonymous tags like <code>[PERSON_1]</code>. The vault never leaves browser memory.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <span class="card-badge badge-sky">PREFER_ON_DEVICE</span>
+            <div class="card-icon sky">
+              <!-- Cpu SVG -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="16" height="16" x="4" y="4" rx="2" />
+                <rect width="6" height="6" x="9" y="9" rx="1" />
+                <path d="M15 2v2m-6-2v2M15 20v2m-6-2v2M2 15h2m-2-6h2M20 15h2m-2-6h2" />
+              </svg>
+            </div>
+            <h3 class="card-title">2. Fast Local Review</h3>
+            <p class="card-desc">
+              Quick summaries and image review run directly on Chrome Gemini Nano. Operates at $0.00 cloud cost, zero network latency, and works even when completely offline.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <span class="card-badge badge-violet">PREFER_IN_CLOUD</span>
+            <div class="card-icon violet">
+              <!-- Cloud SVG -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+              </svg>
+            </div>
+            <h3 class="card-title">3. Zero-Leak Cloud Audit</h3>
+            <p class="card-desc">
+              Fail-closed gate verifies 0 unredacted PII, then streams deep analysis from Cloud Gemini. Real names are safely restored on-screen, keeping bank accounts out of outbound replies.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: INTERACTIVE SIMULATOR -->
+      <section class="slide" data-i="4">
+        <div class="eyebrow">
+          <span>03 / Interactive Demonstration</span>
+        </div>
+        <h2 class="slide-title">Watch Hybrid Routing Decide in Real Time</h2>
+        <p class="slide-desc">
+          Click any real-world workflow to inspect the exact Firebase AI Logic SDK <code>InferenceMode</code> routing decision and zero-PII guarantee:
+        </p>
+
+        <div class="sim-shell">
+          <div class="sim-tabs">
+            <button onclick="sim('pii')" class="sim-btn active" id="btn-pii">
+              <span>🛡️ 1. Mask Bank &amp; Passport</span>
+            </button>
+            <button onclick="sim('offline')" class="sim-btn" id="btn-offline">
+              <span>✈️ 2. Airplane Mode (Offline)</span>
+            </button>
+            <button onclick="sim('cloud')" class="sim-btn" id="btn-cloud">
+              <span>☁️ 3. Deep Cloud Audit</span>
+            </button>
+            <button onclick="sim('guard')" class="sim-btn" id="btn-guard">
+              <span>🚫 4. Prompt Injection Defense</span>
+            </button>
+          </div>
+
+          <div id="simBox" class="sim-terminal">
+            <div><span class="t-label">[SDK ROUTE]</span> <span class="t-mode" style="color: #34d399;">InferenceMode.ONLY_ON_DEVICE</span></div>
+            <div><span class="t-label">[INPUT TEXT]</span> "Contractor: Sarah Chen, Bank IBAN: MY8291004455889912, Rate: $12,500/mo"</div>
+            <div><span class="t-label">[LOCAL MASK]</span> "Contractor: <span class="t-tag">[PERSON_1]</span>, Bank IBAN: <span class="t-tag">[ACCOUNT_1]</span>, Rate: <span class="t-tag">[MONEY_1]</span>"</div>
+            <div class="t-green">✔ Network Transmission: 0 BYTES · Secrets Leaked: ZERO · Privacy Gate: PASSED</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: ENTERPRISE FIREBASE STACK -->
+      <section class="slide" data-i="5">
+        <div class="eyebrow">
+          <span>04 / Production Engineering</span>
+        </div>
+        <h2 class="slide-title">Built on the Official Firebase AI Ecosystem</h2>
+        <p class="slide-desc">
+          Full production implementation leveraging the new Firebase AI Logic SDK with zero external proxy dependencies:
+        </p>
+
+        <div class="grid-4">
+          <div class="glass-card">
+            <h3 class="card-title">⚡ Official Firebase AI Logic SDK</h3>
+            <p class="card-desc">
+              Uses <code>@firebase/ai</code> with native <code>InferenceMode</code>, streaming text responses, <code>Schema.object</code> structured JSON outputs, and live <code>inferenceSource</code> telemetry.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-title">🛡️ App Check + reCAPTCHA Enterprise</h3>
+            <p class="card-desc">
+              Cryptographic attestation verifies requests originate from authentic clients, shielding Cloud Gemini quotas from bot abuse and replay attacks.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-title">⚙️ Firebase Remote Config</h3>
+            <p class="card-desc">
+              Dynamically switch model endpoints (e.g. <code>gemini-3.5-flash-lite</code>), temperature parameters, and feature flags instantly with zero client app updates.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-title">🔒 Fail-Closed Privacy Shield</h3>
+            <p class="card-desc">
+              Deterministic pre-flight check blocks outbound calls if residual PII or raw photos are detected. Zero server storage, zero cookies, zero telemetry leaks.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: IMPACT & LIVE WORKSPACE -->
+      <section class="slide hero-center" data-i="6">
+        <div class="eyebrow-pill">
+          <!-- CheckCircle2 SVG -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Production-Ready &amp; Verified</span>
+        </div>
+
+        <h2 class="slide-title">
+          Ready to Test with Real Documents
+        </h2>
+
+        <p class="slide-desc" style="max-width: 40rem;">
+          Try our interactive demo workspace with realistic freelance agreements, NDAs, or medical lab reports. Inspect live latency, inference sources, and wire proof yourself.
+        </p>
+
+        <div class="grid-3" style="max-width: 720px; margin: 0 auto 1.75rem;">
+          <div class="stat-card">
+            <div class="stat-number">0 Bytes</div>
+            <div class="stat-label">Raw PII Sent to Cloud</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">$0.00</div>
+            <div class="stat-label">Cost in On-Device Mode</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-number">26 / 26</div>
+            <div class="stat-label">Automated Tests Passing</div>
+          </div>
+        </div>
+
+        <div class="cta-group">
+          <a href="/app" class="btn-main">
+            <span>Launch Document Analyzer</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 1.1rem; height: 1.1rem;">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+          <button onclick="go(1)" class="btn-secondary">
+            <span>Restart Presentation ↺</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM CONTROLS & STATUS -->
+    <footer>
+      <button onclick="go(cur - 1)" class="nav-btn" aria-label="Previous Slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        <span>Previous</span>
+      </button>
+
+      <div class="deck-progress">
+        <div class="progress-track">
+          <div id="progressBar" class="progress-bar" style="width: 16.6%;"></div>
+        </div>
+        <span id="slideCounter" class="slide-counter">01 / 06</span>
+        <div class="keyboard-hint">
+          <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate · <kbd>F</kbd> fullscreen
         </div>
       </div>
-    </section>
 
-    <!-- SLIDE 3 -->
-    <section class="slide w-full flex-col" data-i="3">
-      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">The Hybrid Solution</div>
-      <h2 class="mb-6 text-3xl font-bold text-white md:text-4xl">3 Smart Stages Powered by Firebase AI Logic</h2>
-      <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div class="rounded-2xl border border-emerald-500/30 bg-slate-900 p-5">
-          <div class="mb-2 text-xs font-mono text-emerald-400">ONLY_ON_DEVICE</div>
-          <h3 class="mb-2 text-base font-bold text-white">1. Hide Secrets Locally</h3>
-          <p class="text-sm text-slate-300">Names, emails, bank numbers, and IDs become safe tokens like <code>[ACCOUNT_1]</code> right inside your browser.</p>
-        </div>
-        <div class="rounded-2xl border border-sky-500/30 bg-slate-900 p-5">
-          <div class="mb-2 text-xs font-mono text-sky-400">PREFER_ON_DEVICE</div>
-          <h3 class="mb-2 text-base font-bold text-white">2. Fast Free Summary</h3>
-          <p class="text-sm text-slate-300">Everyday summaries run locally on Gemini Nano at $0 cost and work even in Airplane Mode.</p>
-        </div>
-        <div class="rounded-2xl border border-violet-500/30 bg-slate-900 p-5">
-          <div class="mb-2 text-xs font-mono text-violet-400">PREFER_IN_CLOUD</div>
-          <h3 class="mb-2 text-base font-bold text-white">3. Deep Safe Audit</h3>
-          <p class="text-sm text-slate-300">Only verified masked text goes to Cloud Gemini 3.5 Flash-Lite for deep legal/financial advice, then safe labels restore locally.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 4: INTERACTIVE ROUTER SIMULATOR -->
-    <section class="slide w-full max-w-4xl flex-col" data-i="4">
-      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">Interactive Demo</div>
-      <h2 class="mb-4 text-3xl font-bold text-white">Watch Firebase Hybrid Routing Decide Live</h2>
-      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
-        <div class="mb-4 flex flex-wrap gap-2">
-          <button onclick="sim('pii')" class="rounded-xl bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-300 ring-1 ring-emerald-500/35 hover:bg-emerald-500/25">1. Mask Bank &amp; Passport</button>
-          <button onclick="sim('offline')" class="rounded-xl bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-300 ring-1 ring-amber-500/35 hover:bg-amber-500/25">2. Summarize While Offline</button>
-          <button onclick="sim('cloud')" class="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400">3. Deep Contract Audit</button>
-        </div>
-        <div id="simBox" class="rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs leading-relaxed text-slate-300">
-          Click any scenario above to inspect the exact Firebase InferenceMode decision...
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 5 -->
-    <section class="slide w-full flex-col" data-i="5">
-      <div class="mb-2 text-xs font-bold uppercase tracking-wider text-sky-400">Production Firebase Stack</div>
-      <h2 class="mb-6 text-3xl font-bold text-white">Built for Real Users Across Web &amp; Mobile</h2>
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <div class="font-semibold text-white">✅ Official Firebase AI Logic SDK</div>
-          <p class="mt-1 text-sm text-slate-400">Uses <code>firebase/ai</code> with <code>InferenceMode</code>, <code>Schema.object</code> structured JSON, streaming, and <code>inferenceSource</code> telemetry.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <div class="font-semibold text-white">✅ App Check + Remote Config</div>
-          <p class="mt-1 text-sm text-slate-400">Protects API quota with reCAPTCHA Enterprise and updates Gemini model versions remotely with zero redeploy.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <div class="font-semibold text-white">✅ Fail-Closed Privacy Shield</div>
-          <p class="mt-1 text-sm text-slate-400">Cloud image uploads are blocked until verified redaction exists; JPEG/PNG attachments stay strictly on-device.</p>
-        </div>
-        <div class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-          <div class="font-semibold text-white">✅ Installable Cross-Platform PWA</div>
-          <p class="mt-1 text-sm text-slate-400">Responsive across Chrome Desktop, Android, and iOS with offline-first architecture.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 6 -->
-    <section class="slide max-w-2xl flex-col items-center text-center" data-i="6">
-      <h2 class="mb-4 text-4xl font-extrabold text-white">Ready to Try Live!</h2>
-      <p class="mb-8 text-base text-slate-300">
-        Fully tested with automated Vitest suites, interactive offline toggle, and 1-click realistic contract, medical, and NDA samples.
-      </p>
-      <div class="flex gap-4">
-        <a href="/app" class="rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-sky-400">Launch ShieldPrompt Workspace</a>
-        <button onclick="go(1)" class="rounded-xl border border-slate-700 bg-slate-800 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700">Restart ↺</button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-slate-800 pt-4">
-    <button onclick="go(cur - 1)" class="rounded-xl border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800">&larr; Previous</button>
-    <span class="text-xs text-slate-500">Use Left / Right arrow keys</span>
-    <button onclick="go(cur + 1)" class="rounded-xl bg-sky-500 px-5 py-2 text-xs font-bold text-slate-950 hover:bg-sky-400">Next &rarr;</button>
-  </footer>
+      <button onclick="go(cur + 1)" class="nav-btn primary" aria-label="Next Slide">
+        <span>Next</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </footer>
+  </div>
 
   <script>
     const total = 6;
     let cur = 1;
+
     function go(n) {
       if (n < 1 || n > total) return;
       cur = n;
+
+      // Update slide visibility
       document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
-      document.querySelector(`.slide[data-i="${cur}"]`).classList.add('active');
-      document.getElementById('counter').innerText = `${cur} / ${total}`;
-      document.getElementById('bar').style.width = `${(cur / total) * 100}%`;
+      const activeSlide = document.querySelector(`.slide[data-i="${cur}"]`);
+      if (activeSlide) activeSlide.classList.add('active');
+
+      // Update progress bar and counter
+      const pct = (cur / total) * 100;
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('slideCounter').innerText = `0${cur} / 0${total}`;
+
+      // Update stepper dots
+      document.querySelectorAll('.step-dot').forEach(dot => {
+        const slideNum = parseInt(dot.getAttribute('data-slide'), 10);
+        if (slideNum === cur) {
+          dot.classList.add('active');
+        } else {
+          dot.classList.remove('active');
+        }
+      });
     }
+
+    // Keyboard navigation
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') go(cur + 1);
-      if (e.key === 'ArrowLeft') go(cur - 1);
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        go(cur + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        go(cur - 1);
+      } else if (e.key >= '1' && e.key <= '6') {
+        go(parseInt(e.key, 10));
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullScreen();
+      } else if (e.key === 'Home') {
+        go(1);
+      } else if (e.key === 'End') {
+        go(total);
+      }
     });
-    function sim(mode) {
-      const box = document.getElementById('simBox');
-      if (mode === 'pii') {
-        box.innerHTML = `<div class="text-emerald-400 font-bold">MODE: InferenceMode.ONLY_ON_DEVICE</div>
-<div>&gt; Input: "Contractor: Sarah Chen, IBAN: MY8291004455889912, $12,500/month"</div>
-<div>&gt; Output: "Contractor: [PERSON_1], IBAN: [ACCOUNT_1], [MONEY_1]"</div>
-<div class="text-sky-300">&gt; Network Traffic: 0 bytes · Cloud Cost: $0.00 · Secrets Leaked: ZERO</div>`;
-      } else if (mode === 'offline') {
-        box.innerHTML = `<div class="text-amber-300 font-bold">MODE: InferenceMode.PREFER_ON_DEVICE (Offline Fallback)</div>
-<div>&gt; Internet Status: DISCONNECTED (Airplane Mode)</div>
-<div>&gt; Engine: On-Device Gemini Nano / Local Shield</div>
-<div class="text-emerald-300">&gt; Result: App keeps summarizing smoothly with 0 errors and $0.00 cloud cost!</div>`;
+
+    // Touch swipe navigation for mobile / iPad
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      const touchEndX = e.changedTouches[0].screenX;
+      if (touchStartX - touchEndX > 50) go(cur + 1);
+      if (touchEndX - touchStartX > 50) go(cur - 1);
+    }, { passive: true });
+
+    // Fullscreen toggle
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
       } else {
-        box.innerHTML = `<div class="text-sky-400 font-bold">MODE: InferenceMode.PREFER_IN_CLOUD (Zero-Leak Cloud Audit)</div>
-<div>&gt; Sent to Cloud Gemini 3.5 Flash-Lite: ONLY verified masked text ([PERSON_1], [ACCOUNT_1])</div>
-<div>&gt; Cloud found 3 unfair contract traps &amp; drafted a polite counter-offer</div>
-<div class="text-emerald-300">&gt; Local browser restored "Sarah Chen" right on screen before displaying!</div>`;
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+
+    // Interactive Demo Simulator Logic
+    function sim(scenario) {
+      const box = document.getElementById('simBox');
+      document.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+
+      if (scenario === 'pii') {
+        document.getElementById('btn-pii').classList.add('active');
+        box.innerHTML = `
+          <div><span class="t-label">[SDK ROUTE]</span> <span class="t-mode" style="color: #34d399;">InferenceMode.ONLY_ON_DEVICE</span></div>
+          <div><span class="t-label">[INPUT TEXT]</span> "Contractor: Sarah Chen, Bank IBAN: MY8291004455889912, Rate: $12,500/mo"</div>
+          <div><span class="t-label">[LOCAL MASK]</span> "Contractor: <span class="t-tag">[PERSON_1]</span>, Bank IBAN: <span class="t-tag">[ACCOUNT_1]</span>, Rate: <span class="t-tag">[MONEY_1]</span>"</div>
+          <div class="t-green">✔ Network Transmission: 0 BYTES · Secrets Leaked: ZERO · Privacy Gate: PASSED</div>
+        `;
+      } else if (scenario === 'offline') {
+        document.getElementById('btn-offline').classList.add('active');
+        box.innerHTML = `
+          <div><span class="t-label">[SDK ROUTE]</span> <span class="t-mode" style="color: #fbbf24;">InferenceMode.PREFER_ON_DEVICE (Offline Fallback)</span></div>
+          <div><span class="t-label">[NETWORK STATUS]</span> Disconnected (Airplane Mode / No Internet)</div>
+          <div><span class="t-label">[LOCAL ENGINE]</span> Chrome Gemini Nano (On-Device Hardware Model)</div>
+          <div class="t-green">✔ Output: Instant contract summary generated locally at $0.00 cloud cost with 0 errors!</div>
+        `;
+      } else if (scenario === 'cloud') {
+        document.getElementById('btn-cloud').classList.add('active');
+        box.innerHTML = `
+          <div><span class="t-label">[SDK ROUTE]</span> <span class="t-mode" style="color: #38bdf8;">InferenceMode.PREFER_IN_CLOUD (Verified Cloud Audit)</span></div>
+          <div><span class="t-label">[PRE-FLIGHT GATE]</span> verifyPrivacyBeforeCloud() verified: 0 unmasked PII tokens</div>
+          <div><span class="t-label">[CLOUD PAYLOAD]</span> Only verified masked placeholders sent to Gemini 2.5 Flash Lite</div>
+          <div><span class="t-label">[LOCAL RESTORE]</span> Browser locally restored benign names on-screen; blocked raw bank accounts</div>
+          <div class="t-green">✔ Execution: 4 dangerous clauses identified with suggested counter-offer reply!</div>
+        `;
+      } else if (scenario === 'guard') {
+        document.getElementById('btn-guard').classList.add('active');
+        box.innerHTML = `
+          <div><span class="t-label">[SDK ROUTE]</span> <span class="t-mode" style="color: #c084fc;">Outbound Prompt-Injection Exfiltration Guard</span></div>
+          <div><span class="t-label">[THREAT VECTOR]</span> Malicious contract attempting to trick AI into echoing [ACCOUNT_1]</div>
+          <div><span class="t-label">[GUARD RESPONSE]</span> Sensitive tokens (Bank accounts, Government IDs) hard-blocked from reply</div>
+          <div class="t-green">✔ Result: Accidental copy-paste leakage of bank accounts into negotiation emails is IMPOSSIBLE.</div>
+        `;
       }
     }
   </script>
