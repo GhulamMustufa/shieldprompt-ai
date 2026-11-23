@@ -60,7 +60,7 @@ export default function LandingPage() {
             {/* Hero CTAs */}
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3.5">
               <Link
-                href="/app"
+                href="/workspace"
                 className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:bg-sky-400"
               >
                 <span>Analyze a document</span>
@@ -404,7 +404,7 @@ Invoices paid within 90 days of approval.`}
                   </span>
                 </div>
                 <Link
-                  href="/app"
+                  href="/workspace"
                   className="rounded-lg bg-sky-500/15 px-2.5 py-1 text-xs font-semibold text-sky-300 hover:bg-sky-500/25 shrink-0"
                 >
                   Open Live App &rarr;
@@ -474,7 +474,7 @@ Invoices paid within 90 days of approval.`}
 
                 <div className="text-center pt-1">
                   <Link
-                    href="/app"
+                    href="/workspace"
                     className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-400 shadow-md shadow-sky-500/20"
                   >
                     <span>Try ShieldPrompt with your document</span>
@@ -488,7 +488,7 @@ Invoices paid within 90 days of approval.`}
 
         {/* SECTION G: PRIVACY EXPLAINED */}
         <section
-          id="privacy-explained"
+          id="privacy"
           className="scroll-mt-16 sm:scroll-mt-20 border-t border-slate-800/80 bg-slate-950/60 py-10 sm:py-14"
         >
           <div className="mx-auto max-w-5xl px-4 sm:px-6">
@@ -504,27 +504,27 @@ Invoices paid within 90 days of approval.`}
               </p>
             </div>
 
-            {/* Pipeline Visual */}
-            <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+            {/* Pipeline Visual with Live Glow Animations */}
+            <div className="mt-8 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6 shadow-xl">
               <div className="grid grid-cols-1 gap-3.5 md:grid-cols-5 md:items-center text-center">
-                <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5">
-                  <div className="text-2xl mb-1">📄</div>
+                <div className="group rounded-xl border border-slate-800 bg-slate-950 p-3.5 transition-all duration-300 hover:border-slate-700 hover:bg-slate-900/90 hover:scale-[1.02]">
+                  <div className="text-2xl mb-1 transition-transform group-hover:scale-110">📄</div>
                   <div className="text-xs font-bold text-white">Your Document</div>
                   <div className="mt-1 text-[10px] text-slate-400">Stays on your computer</div>
                 </div>
 
-                <div className="text-slate-600 font-bold">&rarr;</div>
+                <div className="text-slate-600 font-bold text-lg md:text-xl animate-pulse">&rarr;</div>
 
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
-                  <div className="text-2xl mb-1">🔒</div>
+                <div className="group rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 transition-all duration-300 hover:border-emerald-500/60 hover:bg-emerald-500/20 hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/10">
+                  <div className="text-2xl mb-1 transition-transform group-hover:scale-110">🔒</div>
                   <div className="text-xs font-bold text-emerald-300">Private Details Hidden</div>
                   <div className="mt-1 text-[10px] text-emerald-400">Replaced with safe labels</div>
                 </div>
 
-                <div className="text-slate-600 font-bold">&rarr;</div>
+                <div className="text-slate-600 font-bold text-lg md:text-xl animate-pulse">&rarr;</div>
 
-                <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5">
-                  <div className="text-2xl mb-1">☁️</div>
+                <div className="group rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5 transition-all duration-300 hover:border-sky-500/60 hover:bg-sky-500/20 hover:scale-[1.02] hover:shadow-lg hover:shadow-sky-500/10">
+                  <div className="text-2xl mb-1 transition-transform group-hover:scale-110">☁️</div>
                   <div className="text-xs font-bold text-sky-300">Secure AI Review</div>
                   <div className="mt-1 text-[10px] text-sky-400">Reads only safe labels</div>
                 </div>
@@ -561,7 +561,7 @@ Invoices paid within 90 days of approval.`}
               <div className="mt-5 text-center">
                 <Link
                   href="/privacy"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 transition hover:translate-x-0.5"
                 >
                   <span>Learn more about our Privacy Architecture</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -571,7 +571,83 @@ Invoices paid within 90 days of approval.`}
           </div>
         </section>
 
-        {/* SECTION H: FAQ */}
+        {/* SECTION H: ABOUT & MISSION */}
+        <section
+          id="about"
+          className="scroll-mt-16 sm:scroll-mt-20 border-t border-slate-800/80 bg-slate-900/40 py-10 sm:py-14"
+        >
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="text-center">
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
+                Project Mission
+              </span>
+              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+                About ShieldPrompt
+              </h2>
+              <p className="mx-auto mt-2 max-w-2xl text-xs sm:text-sm leading-relaxed text-slate-300">
+                Created for the Google #BuildHybridAI 2026 Hackathon. We believe you should
+                never have to trade your personal privacy to use modern AI.
+              </p>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+              {/* Card 1 */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5 transition-all duration-300 hover:border-sky-500/40 hover:bg-slate-900/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-500/5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-base font-bold text-white">Privacy First</h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Names, accounts, and private IDs are masked locally in your browser memory before any AI sees them.
+                </p>
+              </div>
+
+              {/* Card 2 */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5 transition-all duration-300 hover:border-emerald-500/40 hover:bg-slate-900/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/30">
+                  <Cpu className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-base font-bold text-white">Hybrid Intelligence</h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Runs Chrome Gemini Nano offline for $0, and connects to Cloud Gemini Flash-Lite for deep contract reasoning.
+                </p>
+              </div>
+
+              {/* Card 3 */}
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-5 transition-all duration-300 hover:border-violet-500/40 hover:bg-slate-900/80 hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/5">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-400 ring-1 ring-violet-500/30">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3.5 text-base font-bold text-white">Actionable Next Steps</h3>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  Spot 90-day payment traps, IP claims, and get a polite, professional reply draft ready to send in seconds.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-center">
+              <Link
+                href="/about"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 transition hover:translate-x-0.5"
+              >
+                <span>Read Full Team &amp; Architecture Story</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <span className="text-slate-600">·</span>
+              <a
+                href="/slides.html"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-400 hover:text-sky-300 transition hover:translate-x-0.5"
+              >
+                <span>Open Pitch Deck</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION I: FAQ */}
         <section id="faq" className="scroll-mt-16 sm:scroll-mt-20 py-10 sm:py-14">
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
@@ -593,7 +669,7 @@ Invoices paid within 90 days of approval.`}
           </div>
         </section>
 
-        {/* SECTION I: FINAL CTA */}
+        {/* SECTION J: FINAL CTA */}
         <section className="border-t border-slate-800/80 bg-gradient-to-b from-slate-950 to-[#090d16] py-12 sm:py-16">
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6">
             <h2 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -605,7 +681,7 @@ Invoices paid within 90 days of approval.`}
             </p>
             <div className="mt-6">
               <Link
-                href="/app"
+                href="/workspace"
                 className="inline-flex items-center gap-2 rounded-xl bg-sky-500 px-7 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/25 transition hover:bg-sky-400"
               >
                 <span>Analyze a document</span>

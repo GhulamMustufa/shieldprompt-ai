@@ -19,10 +19,10 @@ test.describe("Public Website Pages & Navigation", () => {
     await expect(page.getByText(/Before your document is analyzed/i)).toBeVisible();
     await page.screenshot({ path: "e2e/screenshots/28_public_faq_expanded.png", fullPage: true });
 
-    // Click CTA to /app
+    // Click CTA to /workspace or /app
     const ctaBtn = page.getByRole("link", { name: /Analyze a document/i }).first();
     await ctaBtn.click();
-    await expect(page).toHaveURL(/\/app/);
+    await expect(page).toHaveURL(/\/(workspace|app)/);
   });
 
   test("Privacy Architecture page (/privacy)", async ({ page }) => {

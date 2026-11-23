@@ -452,10 +452,10 @@ export default function ShieldPromptApp() {
                 <Shield className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
               </div>
               <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                <span className="text-sm font-bold tracking-tight text-white sm:text-base whitespace-nowrap">
+                <span className="text-sm font-bold tracking-tight text-white sm:text-base whitespace-nowrap shrink-0 select-none">
                   ShieldPrompt
                 </span>
-                <span className="hidden sm:inline-flex rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
+                <span className="hidden sm:inline-flex shrink-0 whitespace-nowrap rounded-full bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 ring-1 ring-sky-500/25">
                   Workspace
                 </span>
               </div>

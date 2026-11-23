@@ -73,15 +73,15 @@ export function PublicNavbar() {
             Use Cases
           </Link>
           <Link
-            href="/privacy"
-            onClick={(e) => handleNavClick(e, "/privacy")}
+            href="/#privacy"
+            onClick={(e) => handleNavClick(e, "/#privacy")}
             className="transition hover:text-white"
           >
             Privacy
           </Link>
           <Link
-            href="/about"
-            onClick={(e) => handleNavClick(e, "/about")}
+            href="/#about"
+            onClick={(e) => handleNavClick(e, "/#about")}
             className="transition hover:text-white"
           >
             About
@@ -98,7 +98,7 @@ export function PublicNavbar() {
         {/* Desktop Primary Action */}
         <div className="hidden sm:flex items-center gap-3">
           <Link
-            href="/app"
+            href="/workspace"
             className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 shadow-md shadow-sky-500/20 transition hover:bg-sky-400"
           >
             <span>Analyze a document</span>
@@ -144,15 +144,15 @@ export function PublicNavbar() {
               Use Cases
             </Link>
             <Link
-              href="/privacy"
-              onClick={(e) => handleNavClick(e, "/privacy")}
+              href="/#privacy"
+              onClick={(e) => handleNavClick(e, "/#privacy")}
               className="transition hover:text-white"
             >
               Privacy
             </Link>
             <Link
-              href="/about"
-              onClick={(e) => handleNavClick(e, "/about")}
+              href="/#about"
+              onClick={(e) => handleNavClick(e, "/#about")}
               className="transition hover:text-white"
             >
               About
@@ -167,7 +167,7 @@ export function PublicNavbar() {
 
             <div className="pt-3 border-t border-slate-800">
               <Link
-                href="/app"
+                href="/workspace"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex items-center justify-center gap-2 rounded-xl bg-sky-500 py-2.5 text-sm font-semibold text-slate-950"
               >
