@@ -118,8 +118,8 @@ test.describe("Edge Cases and Advanced Hybrid Features", () => {
   test("Edge Case 6: Offline Local Vault History records and clears", async ({ page }) => {
     await page.goto("/app");
 
-    // Open Developer & Hackathon Inspector drawer
-    const devBtn = page.getByRole("button", { name: /Hackathon Judge & Developer Inspector/i });
+    // Open Developer & Security Inspector drawer
+    const devBtn = page.getByRole("button", { name: /(Privacy Verification & Security Inspector|Hackathon Judge & Developer Inspector)/i });
     await expect(devBtn).toBeVisible();
     await devBtn.click();
 
@@ -146,7 +146,7 @@ test.describe("Edge Cases and Advanced Hybrid Features", () => {
     await expect(page.locator("#results-heading")).toBeVisible({ timeout: 35000 });
 
     // Open Developer Details drawer
-    const devBtn = page.getByRole("button", { name: /Hackathon Judge & Developer Inspector/i });
+    const devBtn = page.getByRole("button", { name: /(Privacy Verification & Developer Inspector|Hackathon Judge & Developer Inspector)/i });
     await devBtn.click();
 
     // Verify zero PII proof

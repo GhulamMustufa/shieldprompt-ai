@@ -100,13 +100,15 @@ export function normalizeCloudModelName(rawModel?: string | null): string {
 
 export function getStoredFirebaseConfig(): RuntimeFirebaseConfig | null {
   // Check env vars first
+  const apiKey = process.env.NEXT_PUBLIC_GEMINI_KEY;
+
   if (
-    process.env.NEXT_PUBLIC_FIREBASE_API_KEY &&
+    apiKey &&
     process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID &&
     process.env.NEXT_PUBLIC_FIREBASE_APP_ID
   ) {
     return {
-      apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+      apiKey,
       authDomain:
         process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN ||
         `${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}.firebaseapp.com`,

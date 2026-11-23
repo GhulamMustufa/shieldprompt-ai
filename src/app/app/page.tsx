@@ -1384,7 +1384,7 @@ export default function ShieldPromptApp() {
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 text-emerald-400" />
               <span className="text-xs font-bold text-slate-200">
-                Hackathon Judge & Developer Inspector
+                Privacy Verification & Developer Inspector
               </span>
               <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
                 Verified 0 Raw PII
