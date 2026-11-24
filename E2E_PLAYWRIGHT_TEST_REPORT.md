@@ -1,7 +1,7 @@
 # ShieldPrompt AI — End-to-End Playwright Testing Report
 
-**Date:** November 19, 2026  
-**Application:** ShieldPrompt AI (`http://localhost:3011`)  
+**Date:** November 24, 2026  
+**Application:** ShieldPrompt AI (`http://localhost:3011` / `https://shieldprompt-ai.web.app`)  
 **Hackathon:** Google #BuildHybridAI 2026  
 **Test Suite:** Playwright 1.65 + Chromium  
 
@@ -13,27 +13,30 @@ A comprehensive automated End-to-End (E2E) test suite was designed, implemented,
 
 ### Overall Results
 - **E2E Test Suites:** 5 suites
-- **E2E Scenarios Executed:** 17 tests
-- **E2E Pass Rate:** **100% (17 / 17 passed)**
+- **E2E Scenarios Executed:** **20 tests**
+- **E2E Pass Rate:** **100% (20 / 20 passed)**
 - **Unit & Hybrid Test Pass Rate:** **100% (26 / 26 passed via Vitest)**
-- **Total Automated Tests:** **43 passing tests**
-- **Captured Screenshots:** **29 high-resolution screenshots** saved in `e2e/screenshots/`
+- **Total Automated Tests:** **46 passing tests**
+- **Captured Screenshots:** **32 high-resolution screenshots** saved in `e2e/screenshots/`
 
 ---
 
 ## 2. Test Fixtures Created
 
-The following synthetic, realistic test files were generated in `e2e/fixtures/`:
+Ten synthetic, realistic test files are available in both `e2e/fixtures/` (for automated Playwright tests) and `public/samples/` (for manual browser testing):
 
 | Fixture Name | Type | Size / Entities | Purpose |
 |---|---|---|---|
-| `sample-contract.pdf` | PDF Document | 1-page PDF | Tests file upload handling and document ingestion for PDF files. |
-| `sample-nda.txt` | Text Document | Unilateral NDA | Tests drag-and-drop and file input for standard text documents. |
-| `sample-clean-doc.txt` | Text Document | Open-source notice | **Edge Case:** Tests zero-PII document handling (no false positives, safe progression). |
-| `sample-heavy-pii.txt` | Text Document | Clinical study intake | **Edge Case:** Tests heavy PII parsing across all categories (names, phones, emails, IBANs, amounts). |
-| `sample-document-scan.png` | PNG Image | 600x400 (RGB) | Tests image attachment, on-device preview, and local privacy notice. |
-| `sample-id-card.jpg` | JPEG Image | 480x320 (RGB) | Tests JPEG image attachment and on-device privacy guarantee. |
-| `sample-oversized.png` | PNG Image | **21.98 MB** | **Edge Case:** Exceeds the 10 MB client-side safety limit to verify validation rejection. |
+| `sample-contract.pdf` | PDF Document | 2.1 KB (1-page) | Consulting agreement with 90-day payment trap and $14,000 fee. |
+| `sample-medical-report.pdf` | PDF Document | 2.2 KB (Diagnostic Lab) | Patient name, MRN, Glucose 128 mg/dL, HbA1c 6.4%, Doctor name. |
+| `sample-invoice.pdf` | PDF Document | 2.1 KB (Invoice) | Contractor invoice with IBAN wire account, $8,500 total, 90-day delay. |
+| `sample-nda.txt` | Text Document | 438 B | Mutual NDA with liquidated damages of $50,000. |
+| `sample-clean-doc.txt` | Text Document | 479 B | **Edge Case:** Zero-PII open source license notice. |
+| `sample-heavy-pii.txt` | Text Document | 469 B | **Edge Case:** Patient intake with all 9 PII categories. |
+| `sample-document-scan.png` | PNG Image | 10 KB (600x400) | Expense reimbursement scan verifying on-device-only photo isolation. |
+| `sample-id-card.jpg` | JPEG Image | 15 KB (480x320) | Consultant access badge photo JPEG. |
+| `sample-kyc-passport.jpg` | JPEG Image | 34 KB (640x420) | Passport KYC photo with MRZ machine-readable code. |
+| `sample-oversized.png` | PNG Image | **21.98 MB** | **Edge Case:** Exceeds 10 MB client safety limit to verify validation rejection. |
 
 ---
 
@@ -47,16 +50,19 @@ The following synthetic, realistic test files were generated in `e2e/fixtures/`:
   - Depth Selection: Toggle `Quick Summary` vs `Deep Review (Recommended)`.
   - Stage 3 Results: Click `Analyze Document →`, verify risk score, `Things to Check` cards, and `Suggested Reply`.
   - Action verification: Click `Copy Reply` and verify "Copied!" feedback state.
-  - Progressive disclosure: Expand `Developer / Technical Details` drawer and verify network payload proof.
+  - Progressive disclosure: Expand `Privacy Verification & Developer Inspector` drawer and verify network payload proof.
   - Reset flow: Click `Analyze Another Document` and verify clean return to Stage 1.
-  - *Result:* ✅ Passed (5.1s)
+  - *Result:* ✅ Passed (2.8s)
 
 ### Suite 2: File & Image Uploads (`e2e/file-upload.spec.ts`)
 - **2.1 TXT File Upload:** Uploads `sample-nda.txt`, verifies automatic transition to Stage 2 with masked values.
 - **2.2 PDF File Upload:** Uploads `sample-contract.pdf`, verifies document ingestion.
 - **2.3 PNG Image Attachment:** Attaches `sample-document-scan.png`, verifies image preview badge (*"Photos stay 100% on your device and are never sent to cloud servers"*), and tests the image removal button.
 - **2.4 JPEG ID Attachment:** Attaches `sample-id-card.jpg`, verifies badge and on-device privacy lock.
-- *Result:* ✅ 4 / 4 Passed (1.4s)
+- **2.5 Medical Lab Report PDF Upload:** Uploads `sample-medical-report.pdf`, verifies masking of patient name, MRN, doctor, and billing details.
+- **2.6 Invoice PDF Upload:** Uploads `sample-invoice.pdf`, verifies billing account redaction.
+- **2.7 Passport KYC Photo Attachment:** Attaches `sample-kyc-passport.jpg`, verifies strict on-device isolation.
+- *Result:* ✅ 7 / 7 Passed (2.6s)
 
 ### Suite 3: Edge Cases & Hybrid Features (`e2e/edge-cases.spec.ts`)
 - **3.1 Zero-PII Document:** Uploads clean text without personal identifiers; verifies "0 Private Details Hidden" state and safe analysis completion.

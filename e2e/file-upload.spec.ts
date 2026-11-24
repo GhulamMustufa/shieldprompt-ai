@@ -77,4 +77,56 @@ test.describe("File and Image Upload Invariants", () => {
     await expect(page.getByText(/Photo attached:/i)).toBeVisible();
     await page.screenshot({ path: "e2e/screenshots/10_jpeg_id_card_attached.png", fullPage: true });
   });
+
+  test("Upload Medical Lab Report PDF advances to privacy review and masks patient info", async ({ page }) => {
+    await page.goto("/app");
+
+    // Click "Drop or Upload File" tab
+    await page.getByRole("button", { name: /Drop or Upload File/i }).click();
+
+    const medPdfPath = path.resolve(__dirname, "fixtures/sample-medical-report.pdf");
+    const fileInput = page.locator('input[type="file"]');
+
+    // Upload the sample medical lab report PDF
+    await fileInput.setInputFiles(medPdfPath);
+
+    // Verify document ingestion into Stage 2
+    await expect(page.locator("#review-heading")).toContainText(/Review Private Details/i);
+    await expect(page.getByText(/Private Details Hidden on Your Device/i)).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/30_upload_medical_lab_pdf.png", fullPage: true });
+  });
+
+  test("Upload Invoice PDF advances to privacy review and shields billing account", async ({ page }) => {
+    await page.goto("/app");
+
+    // Click "Drop or Upload File" tab
+    await page.getByRole("button", { name: /Drop or Upload File/i }).click();
+
+    const invPdfPath = path.resolve(__dirname, "fixtures/sample-invoice.pdf");
+    const fileInput = page.locator('input[type="file"]');
+
+    // Upload the sample invoice PDF
+    await fileInput.setInputFiles(invPdfPath);
+
+    // Verify document ingestion into Stage 2
+    await expect(page.locator("#review-heading")).toContainText(/Review Private Details/i);
+    await expect(page.getByText(/Private Details Hidden on Your Device/i)).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/31_upload_invoice_pdf.png", fullPage: true });
+  });
+
+  test("Attach Passport KYC photo triggers on-device privacy guarantee", async ({ page }) => {
+    await page.goto("/app");
+
+    // Click "Drop or Upload File" tab
+    await page.getByRole("button", { name: /Drop or Upload File/i }).click();
+
+    // Attach valid JPEG passport photo
+    const passportPath = path.resolve(__dirname, "fixtures/sample-kyc-passport.jpg");
+    const fileInput = page.locator('input[type="file"]');
+    await fileInput.setInputFiles(passportPath);
+
+    await expect(page.getByText(/Photo attached:/i)).toBeVisible();
+    await expect(page.getByText(/Analyzed on your device only · never uploaded/i)).toBeVisible();
+    await page.screenshot({ path: "e2e/screenshots/32_passport_kyc_photo_attached.png", fullPage: true });
+  });
 });

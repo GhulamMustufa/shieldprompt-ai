@@ -119,7 +119,7 @@ test.describe("Edge Cases and Advanced Hybrid Features", () => {
     await page.goto("/app");
 
     // Open Developer & Security Inspector drawer
-    const devBtn = page.getByRole("button", { name: /(Privacy Verification & Security Inspector|Hackathon Judge & Developer Inspector)/i });
+    const devBtn = page.getByRole("button", { name: /Developer Inspector/i });
     await expect(devBtn).toBeVisible();
     await devBtn.click();
 
@@ -146,7 +146,7 @@ test.describe("Edge Cases and Advanced Hybrid Features", () => {
     await expect(page.locator("#results-heading")).toBeVisible({ timeout: 35000 });
 
     // Open Developer Details drawer
-    const devBtn = page.getByRole("button", { name: /(Privacy Verification & Developer Inspector|Hackathon Judge & Developer Inspector)/i });
+    const devBtn = page.getByRole("button", { name: /Developer Inspector/i });
     await devBtn.click();
 
     // Verify zero PII proof
