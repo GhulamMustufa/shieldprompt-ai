@@ -61,6 +61,7 @@ import {
   DEFAULT_CLOUD_MODEL,
   ON_DEVICE_RESPONSE_CONSTRAINT,
   executeHybridAnalysis,
+  getStoredFirebaseConfig,
   mapInferenceMode,
   normalizeCloudModelName,
   parseStructuredAuditResponse,
@@ -102,9 +103,16 @@ describe("Firebase AI Logic Hybrid Inference Client", () => {
     vi.clearAllMocks();
     mockGetApps.mockReturnValue([]);
     process.env.NEXT_PUBLIC_FIREBASE_API_KEY = "AIzaTestKeyForUnitTestsOnly000000000000";
+    process.env.NEXT_PUBLIC_GEMINI_KEY = "separate-gemini-api-key-must-not-be-used";
     process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID = "shieldprompt-test-project";
     process.env.NEXT_PUBLIC_FIREBASE_APP_ID = "1:123456:web:testapp";
     delete process.env.NEXT_PUBLIC_FIREBASE_RECAPTCHA_ENTERPRISE_KEY;
+  });
+
+  it("uses the Firebase Web API key, not a separate Gemini API key", () => {
+    const config = getStoredFirebaseConfig();
+
+    expect(config?.apiKey).toBe("AIzaTestKeyForUnitTestsOnly000000000000");
   });
 
   it("normalizes cloud model names and rejects deprecated gemini-2.5-flash / gemini-2.0-flash", () => {
