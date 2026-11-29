@@ -156,15 +156,15 @@ export function runLocalDeterministicAudit(
 
   const headline =
     riskLevel === "HIGH"
-      ? `[Demo Fallback] ${highCount} keyword-matched risky ${highCount === 1 ? "clause" : "clauses"} found`
+      ? `Local rule-based review: ${highCount} risky ${highCount === 1 ? "clause" : "clauses"} matched`
       : riskLevel === "MEDIUM"
-        ? `[Demo Fallback] ${findings.length} keyword-matched items need review`
-        : "[Demo Fallback] No live AI model ran — connect Firebase or Gemini Nano";
+        ? `Local rule-based review: ${findings.length} items matched`
+        : "Local rule-based review: no live AI model ran";
 
   const simpleSummary =
     task === "quick_summary"
-      ? `Non-AI deterministic fallback scanned masked text locally (no LLM executed). Matched ${findings.length} rule${findings.length === 1 ? "" : "s"} (${riskLevel} risk, ${riskScore}/100).`
-      : `Non-AI deterministic fallback checked masked text locally (no LLM executed). Matched ${findings.length} rule${findings.length === 1 ? "" : "s"}. Connect Firebase AI Logic or initialize Chrome Gemini Nano for genuine hybrid AI inference.`;
+      ? `Local keyword rules checked masked text; no AI model ran. Matched ${findings.length} rule${findings.length === 1 ? "" : "s"} (${riskLevel} risk, ${riskScore}/100).`
+      : `Local keyword rules checked masked text; no AI model ran. Matched ${findings.length} rules. Connect Firebase AI Logic or initialize Chrome Gemini Nano for AI analysis.`;
 
   const safeReplyDraft =
     riskLevel === "HIGH"
@@ -187,8 +187,8 @@ export function runLocalDeterministicAudit(
     engineUsed: "DEMO_FALLBACK",
     actualInferenceSource: null,
     providerLabel: diagnosticError
-      ? `Non-AI Demo Fallback (${diagnosticError})`
-      : "Non-AI Demo Fallback (Connect Firebase or Chrome Gemini Nano)",
+      ? `Local rule-based review (${diagnosticError})`
+      : "Local rule-based review (AI unavailable)",
     firebaseMode,
     latencyMs: 0,
     isLiveFirebase: false,

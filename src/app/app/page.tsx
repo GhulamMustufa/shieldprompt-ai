@@ -1210,10 +1210,15 @@ export default function ShieldPromptApp() {
                               <Cpu className="h-3.5 w-3.5 text-emerald-400" />
                               <span>Analyzed On-Device</span>
                             </>
-                          ) : (
+                          ) : result.engineUsed === "IN_CLOUD" ? (
                             <>
                               <Cloud className="h-3.5 w-3.5 text-sky-400" />
                               <span>Analyzed with Cloud AI</span>
+                            </>
+                          ) : (
+                            <>
+                              <Code2 className="h-3.5 w-3.5 text-amber-400" />
+                              <span>Local rule-based review</span>
                             </>
                           )}
                         </span>
@@ -1412,7 +1417,7 @@ export default function ShieldPromptApp() {
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase">Inference Source</span>
-                    <span className="font-mono text-emerald-400">{result.actualInferenceSource ?? "demo_fallback"}</span>
+                    <span className="font-mono text-emerald-400">{result.actualInferenceSource ?? "local_rules"}</span>
                   </div>
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase">Provider</span>

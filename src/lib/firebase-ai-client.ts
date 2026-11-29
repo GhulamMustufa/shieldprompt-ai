@@ -100,7 +100,7 @@ export function normalizeCloudModelName(rawModel?: string | null): string {
 
 export function getStoredFirebaseConfig(): RuntimeFirebaseConfig | null {
   // Check env vars first
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  const apiKey = process.env.NEXT_PUBLIC_GEMINI_KEY || process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 
   if (
     apiKey &&
