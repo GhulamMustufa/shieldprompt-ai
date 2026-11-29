@@ -56,7 +56,10 @@ import {
   ON_DEVICE_IMAGE_MIME_TYPES,
   type OnDeviceAvailability,
 } from "@/lib/firebase-ai-client";
-import type { HybridAnalysisResult } from "@/lib/local-hybrid-fallback";
+import {
+  runLocalDeterministicAudit,
+  type HybridAnalysisResult,
+} from "@/lib/local-hybrid-fallback";
 import {
   buildSafeCloudPayload,
   clearAuditHistory,
@@ -320,58 +323,101 @@ export default function ShieldPromptApp() {
     if (!rawText.trim() && !imageFile) return;
 
     const effectiveTask = imageFile ? "multimodal_scan" : task;
+    const startedAt = performance.now();
     setActiveTask(effectiveTask);
     setIsAnalyzing(true);
     setStreamChars(0);
     setViewingHistoryRecord(false);
     setStage("results");
 
-    const latestAvailability = await checkOnDeviceModelAvailability(
-      Boolean(imageFile)
-    );
-    setNanoAvailability(latestAvailability);
-
-    const route = decideHybridRoute({
+    let active = true;
+    let route = decideHybridRoute({
       task: effectiveTask,
       preference: routingPreference,
       isOnline,
-      hasOnDeviceModel: latestAvailability === "available",
+      hasOnDeviceModel,
       hasImageAttachment: Boolean(imageFile),
     });
 
-    const output = await executeHybridAnalysis({
-      maskedText: maskResult.maskedText,
-      secrets: maskResult.secrets,
-      task: effectiveTask,
-      firebaseMode: route.firebaseMode,
-      isOnline,
-      imageFile,
-      onStreamChunk: (partial) => setStreamChars(partial.length),
-    });
+    try {
+      const analysis = async () => {
+        const latestAvailability = await checkOnDeviceModelAvailability(
+          Boolean(imageFile)
+        );
+        if (active) setNanoAvailability(latestAvailability);
 
-    setResult(output);
-    const presetTitle =
-      SAMPLE_DOCUMENTS.find((d) => d.id === selectedPresetId)?.title ||
-      "Custom Document";
-    const safePreview = cloudPrivacyGate.passed
-      ? maskResult.maskedText.slice(0, 120)
-      : "[Preview omitted — privacy verification blocked]";
-    const updatedHistory = saveAuditHistoryRecord({
-      id: `${Date.now()}`,
-      title: imageFile ? `${presetTitle} + Image` : presetTitle,
-      createdAt: new Date().toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-      maskedPreview: safePreview,
-      secretsHidden: maskResult.secrets.length,
-      bytesProtected: maskResult.bytesProtected,
-      cloudCostSavedUsd:
-        output.engineUsed === "ON_DEVICE" ? route.cloudCostSavedUsd : 0,
-      result: output,
-    });
-    setHistory(updatedHistory);
-    setIsAnalyzing(false);
+        route = decideHybridRoute({
+          task: effectiveTask,
+          preference: routingPreference,
+          isOnline,
+          hasOnDeviceModel: latestAvailability === "available",
+          hasImageAttachment: Boolean(imageFile),
+        });
+
+        return executeHybridAnalysis({
+          maskedText: maskResult.maskedText,
+          secrets: maskResult.secrets,
+          task: effectiveTask,
+          firebaseMode: route.firebaseMode,
+          isOnline,
+          imageFile,
+          onStreamChunk: (partial) => {
+            if (active) setStreamChars(partial.length);
+          },
+        });
+      };
+
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("ANALYSIS_TIMEOUT")), 30_000);
+      });
+
+      let output: HybridAnalysisResult;
+      try {
+        output = await Promise.race([analysis(), timeout]);
+      } finally {
+        if (timeoutId) clearTimeout(timeoutId);
+      }
+
+      setResult(output);
+      const presetTitle =
+        SAMPLE_DOCUMENTS.find((d) => d.id === selectedPresetId)?.title ||
+        "Custom Document";
+      const safePreview = cloudPrivacyGate.passed
+        ? maskResult.maskedText.slice(0, 120)
+        : "[Preview omitted — privacy verification blocked]";
+      const updatedHistory = saveAuditHistoryRecord({
+        id: `${Date.now()}`,
+        title: imageFile ? `${presetTitle} + Image` : presetTitle,
+        createdAt: new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        maskedPreview: safePreview,
+        secretsHidden: maskResult.secrets.length,
+        bytesProtected: maskResult.bytesProtected,
+        cloudCostSavedUsd:
+          output.engineUsed === "ON_DEVICE" ? route.cloudCostSavedUsd : 0,
+        result: output,
+      });
+      setHistory(updatedHistory);
+    } catch (error) {
+      const diagnosticError =
+        error instanceof Error && error.message === "ANALYSIS_TIMEOUT"
+          ? "ANALYSIS_TIMEOUT"
+          : "ANALYSIS_FAILED";
+      const output = runLocalDeterministicAudit(
+        maskResult.maskedText,
+        effectiveTask,
+        route.firebaseMode,
+        imageFile?.name,
+        diagnosticError
+      );
+      setResult({ ...output, latencyMs: Math.round(performance.now() - startedAt) });
+    } finally {
+      active = false;
+      setIsAnalyzing(false);
+    }
   };
 
   const cloudPayloadProof = useMemo(
